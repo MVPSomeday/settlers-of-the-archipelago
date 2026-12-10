@@ -25,6 +25,12 @@ describe("build table", () => {
   });
 });
 
+describe("archer", () => {
+  it("costs sheep, wheat and lumber", () => {
+    expect(BUILDS.archer.cost).toEqual({ lumber: 1, sheep: 1, wheat: 1 });
+  });
+});
+
 describe("bridge categories", () => {
   it("prices river and sea bridges separately", () => {
     expect(BUILDS.riverBridge.cost).toEqual({ lumber: 2, clay: 1, iron: 1 });
