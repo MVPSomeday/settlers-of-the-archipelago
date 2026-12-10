@@ -82,7 +82,7 @@ A turn has four phases. Phases 1 to 3 belong to the active player; trading offer
 | River bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses one river border between two land hexes |
 | Sea bridge | 2 Lumber, 2 Stone, 1 Iron | 2 | Crosses the 1-hex sea channel to the near island / island B |
 | City (upgrade) | 3 Stone, 2 Wheat | 2 | 2 VP, double yield |
-| Archer | 1 Sheep, 1 Wheat, 1 Lumber | 1 (proposed) | Available from the start of the game, needs no city or fortress. See Archers |
+| Archer | 1 Sheep, 1 Wheat, 1 Lumber | 1 | Available from the start of the game, needs no city or fortress. See Archers |
 | Fortress (upgrade) | 2 Stone, 2 Iron, 2 Clay | 3 | 3 VP (1 more than a city), trains knights, protects 1 chosen hex from the raider |
 
 There is no limit on projects in progress, so you can always spend a large hand before a 7. Build times are what balance this: slow pieces tie up resources for turns before they pay off.
@@ -118,15 +118,16 @@ Knights become physical pieces on the map, the robber becomes a land raider that
 - Starts in its cove on far island A.
 - **Movement:** moves like the raider. On a 7 the roller moves either the raider or the sea monster, and may place the sea monster on any sea hex.
 - **Blocking:** every hex adjacent to the sea monster, land hexes included, produces nothing, exactly like the raider's hex. The roller may steal 1 card from a player with a building on a blocked hex.
-- **Boats:** a boat that is in the monster's hex is sunk (cargo lost). Harbours next to it stop trading.
+- **Boats:** a boat that is in the monster's hex is sunk (cargo lost), and a sea bridge across that hex is destroyed. Harbours next to it stop trading.
 - It can be pushed back to its cove by a Harpoon action card or by knights on a boat that win the combat below.
 
 **Archers**
 
-- An archer costs 1 Sheep, 1 Wheat and 1 Lumber and needs no city or fortress, so you can have one early. Build time is 1 turn (proposed).
-- An archer defends its own hex and any boat in or next to that hex. When the sea monster or land raider would block a hex or sink a boat that an archer defends, the archer shoots first.
-- The archer rolls one die with advantage (roll twice, keep the higher). A 4 or more is a hit and the monster's or raider's effect on that hex or boat does not happen. A 3 or less is a miss and the action happens regardless.
-- Archers do not fight in the combat dice below and are not knights.
+- An archer costs 1 Sheep, 1 Wheat and 1 Lumber and needs no city or fortress, so you can have one early. Build time is 1 turn.
+- An archer has a range of 2 hexes. It defends buildings on every hex, and boats and sea bridges, within 2 hexes of it. When the land raider or sea monster is moved so that it would rob or sink something the archer defends, the archer shoots first.
+- The archer rolls one die with advantage (roll twice, keep the higher). A 4 or more is a hit. Against the raider, the roller cannot rob you and must choose another player on that hex; the hex is still blocked. Against the sea monster, your boat is not sunk and your sea bridge is not destroyed, but the hexes next to it are still blocked. A 3 or less is a miss and the action happens regardless.
+- **Risk.** On a miss the archer dies if it stands on lowland, on a boat, on the coast or on a sea bridge. An archer at least 1 hex inland that shot at a target more than 1 hex away survives a miss.
+- Archers do not fight in the combat dice below and are not knights. Build time of 1 turn is confirmed.
 
 **Combat dice (Risk-style)**
 
