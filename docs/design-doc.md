@@ -118,14 +118,14 @@ Knights become physical pieces on the map, the robber becomes a land raider that
 - Starts in its cove on far island A.
 - **Movement:** moves like the raider. On a 7 the roller moves either the raider or the sea monster, and may place the sea monster on any sea hex.
 - **Blocking:** every hex adjacent to the sea monster, land hexes included, produces nothing, exactly like the raider's hex. The roller may steal 1 card from a player with a building on a blocked hex.
-- **Boats:** a boat that is in the monster's hex is sunk (cargo lost). Harbours next to it stop trading.
+- **Boats:** a boat that is in the monster's hex is sunk (cargo lost), unless an archer defending it hits. Every archer defending the boat shoots, and the boat sinks only if all of them miss, or if none defend it. Harbours next to it stop trading.
 - It can be pushed back to its cove by a Harpoon action card or by knights on a boat that win the combat below.
 
 **Archers**
 
 - An archer costs 1 Sheep, 1 Wheat and 1 Lumber and needs no city or fortress, so you can have one early. Build time is 1 turn.
 - An archer has a range of 2 hexes. It defends buildings on every hex, and boats, within 2 hexes of it. When the land raider or sea monster is moved so that it would rob or sink something the archer defends, the archer shoots first.
-- The archer rolls one die with advantage (roll twice, keep the higher). A 4 or more is a hit. Against the raider, the roller cannot rob you and must choose another player on that hex; the hex is still blocked. Against the sea monster, your boat is not sunk, but the hexes next to it are still blocked. A 3 or less is a miss and the action happens regardless.
+- The archer rolls one die with advantage (roll twice, keep the higher). A 4 or more is a hit. Against the raider, the roller cannot rob you and must choose another player on that hex; the hex is still blocked. Against the sea monster, your boat is not sunk (one hit is enough, so with several archers it sinks only if all of them miss), but the hexes next to it are still blocked. A 3 or less is a miss and the action happens regardless.
 - **Risk.** On a miss the archer dies if it stands on lowland, on a boat, on the coast or on a sea bridge. An archer at least 1 hex inland that shot at a target more than 1 hex away survives a miss.
 - Archers do not fight in the combat dice below and are not knights. Build time of 1 turn is confirmed.
 
