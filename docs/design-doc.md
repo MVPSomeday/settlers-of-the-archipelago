@@ -175,7 +175,7 @@ Action cards replace the old development cards. A card costs 1 Stone, 1 Sheep an
 | Master Builders | 5 | Advance one of your projects by 2 turns |
 | Harpoon | 3 | Move the sea monster up to 5 sea hexes, or drive it back to its cove |
 | Lure the Beast | 3 | Move the sea monster up to 3 sea hexes toward a rival boat or coast |
-| Sabotage | 3 | Destroy a rival scaffold (a building under construction). Never bridges or finished pieces |
+| Sabotage | 3 | Destroy a rival scaffold (a building under construction). Never bridges, finished pieces or units (knights, archers) |
 | Bandit Tip-off | 4 | Move the land raider now, without stealing |
 | Monopoly Market | 3 | Name a resource; each player gives you 1 of it |
 | Bountiful Harvest | 4 | Take any 2 resources from the bank |
