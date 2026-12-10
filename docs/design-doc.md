@@ -76,7 +76,7 @@ A turn has four phases. Phases 1 to 3 belong to the active player; trading offer
 | Build | Cost | Turns to finish | Notes |
 | --- | --- | --- | --- |
 | Road | 1 Lumber, 1 Clay | 1 | +1 turn and +1 Clay per level climbed |
-| Boat | 1 Lumber, 1 Sheep, 1 Iron | 1 | Carries 1 settler or 2 knights |
+| Boat | 1 Lumber, 1 Sheep, 1 Iron | 1 | Carries 1 settler and up to 2 military units (knights or archers) |
 | Settlement | 1 Lumber, 1 Clay, 1 Sheep, 1 Wheat | 2 | 1 VP |
 | Knight | 1 Iron, 1 Wheat, 1 Sheep | 1 | Trained at a city or fortress |
 | River bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses one river border between two land hexes |
@@ -160,7 +160,7 @@ Rivers and sea split the map into regions that you open up with bridges and boat
 
 **Boats** are pieces that start at a coastal settlement or harbour.
 
-- A boat moves up to 3 sea hexes per turn and carries 1 settler (to found a settlement on a new coast) or 2 knights.
+- A boat moves up to 3 sea hexes per turn and carries 1 settler (to found a settlement on a new coast) and up to 2 military units (knights or archers).
 - A settler that lands builds a settlement there on the normal 2-turn timer.
 - Boats are the only way to reach far islands A and B. The sea monster can sink them.
 
