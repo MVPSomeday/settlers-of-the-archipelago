@@ -61,7 +61,6 @@ Tiles are dealt so each resource appears about equally on each level and island.
 - **Building uphill.** A road that climbs a level costs 1 extra Clay and takes 1 extra build turn.
 - **Better yields up high.** A settlement on level 3 collects 1 extra resource when its hex rolls a 6 or 8.
 - **Defence bonus.** Knights on a higher level than an attacker get +1 strength.
-- **Line of sight (optional).** Buildings on level 3 can see and block the land raider on adjacent hexes.
 
 ## Turn structure and multi-turn building
 
@@ -69,7 +68,7 @@ A turn has four phases. Phases 1 to 3 belong to the active player; trading offer
 
 1. **Roll.** Two dice; every player with a building on a matching hex collects. A 7 triggers the land raider (see below).
 2. **Trade.** With other players, the bank (4:1) or harbours (3:1 or 2:1).
-3. **Build and act.** Start construction projects, move knights, play one action card, launch boats.
+3. **Build and act.** Start construction projects, move knights, play up to 3 action cards, launch boats.
 4. **Progress.** Every construction project you own advances by 1. Finished ones go live immediately.
 
 **Construction times.** You pay the full cost up front. The piece goes on the board as a scaffold and produces nothing until done. Scaffolds can be raided, so knights matter.
@@ -83,13 +82,14 @@ A turn has four phases. Phases 1 to 3 belong to the active player; trading offer
 | River bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses one river border between two land hexes |
 | Sea bridge | 2 Lumber, 2 Stone, 1 Iron | 2 | Crosses the 1-hex sea channel to the near island / island B |
 | City (upgrade) | 3 Stone, 2 Wheat | 2 | 2 VP, double yield |
+| Archer | 1 Sheep, 1 Wheat, 1 Lumber | 1 (proposed) | Available from the start of the game, needs no city or fortress. See Archers |
 | Fortress (upgrade) | 2 Stone, 2 Iron, 2 Clay | 3 | 3 VP (1 more than a city), trains knights, protects 1 chosen hex from the raider |
 
 There is no limit on projects in progress, so you can always spend a large hand before a 7. Build times are what balance this: slow pieces tie up resources for turns before they pay off.
 
 **Out-of-turn trading.** Any player can post a trade offer at any time through an in-game Offer panel, so there is no shouting across voice chat. An offer names what you give, what you want and optionally who may accept. Everyone sees offers in one shared list; the first to accept wins it, and the offerer can cancel until then. Players can trade any resource or action card.
 
-**Auctions.** An offer can instead be posted as an auction. The offerer puts up a resource and others bid with resources of their own. Bids are held in escrow and each bid must beat the current best. An auction runs 1 minute by default and every valid bid adds 10 seconds. The highest bid wins when time runs out, and the offerer may accept a bid sooner. The offerer may set a minimum bid and may withdraw before the first bid. An auction with no accepted bid can be cancelled only after 1 minute, so people have time to bid. Auctions and bids can only start after the turn's dice roll, so a 7 can still hit the resources involved.
+**Auctions.** An offer can instead be posted as an auction. The offerer puts up a resource and others bid with resources of their own. Bids are held in escrow and each bid must beat the current best. An auction runs 1 minute by default and every valid bid adds 10 seconds. The highest bid wins when time runs out, and the offerer may accept a bid sooner. You cannot bid on your own auction, only other players can. The offerer may set a minimum bid and may withdraw before the first bid. An auction with no accepted bid can be cancelled only after 1 minute, so people have time to bid. Auctions and bids can only start after the turn's dice roll, so a 7 can still hit the resources involved.
 
 **Turn timer.** Each turn has 2 minutes. The clock shows 90 seconds. When it runs out, a hidden extra 30 seconds is revealed and counts down in a different colour. If that also runs out, the turn ends automatically and any unfinished build choice is cancelled.
 
@@ -121,6 +121,13 @@ Knights become physical pieces on the map, the robber becomes a land raider that
 - **Boats:** a boat that is in the monster's hex is sunk (cargo lost). Harbours next to it stop trading.
 - It can be pushed back to its cove by a Harpoon action card or by knights on a boat that win the combat below.
 
+**Archers**
+
+- An archer costs 1 Sheep, 1 Wheat and 1 Lumber and needs no city or fortress, so you can have one early. Build time is 1 turn (proposed).
+- An archer defends its own hex and any boat in or next to that hex. When the sea monster or land raider would block a hex or sink a boat that an archer defends, the archer shoots first.
+- The archer rolls one die with advantage (roll twice, keep the higher). A 4 or more is a hit and the monster's or raider's effect on that hex or boat does not happen. A 3 or less is a miss and the action happens regardless.
+- Archers do not fight in the combat dice below and are not knights.
+
 **Combat dice (Risk-style)**
 
 - The attacker rolls 1 to 3 dice (1 per knight, plus 1 for height or fortress bonus, max 3). The defender rolls 1 or 2. Compare highest to highest, then second to second. The higher die wins that pairing; ties go to the defender. Each lost pairing removes one knight.
@@ -144,7 +151,7 @@ Rivers and sea split the map into regions that you open up with bridges and boat
 - **Sea bridge** (2 Lumber, 2 Stone, 1 Iron) is built across the 1-hex channel to the near island and island B. The channel can be bridged at many points. Build time is 2 turns until you say otherwise.
 - **Every bridge counts as a road segment** for the Longest Road bonus, whichever kind it is.
 
-**Longest Road.** First to a continuous road (bridges included) of at least 5 segments takes the Longest Road card, worth 2 VP, and loses it to anyone who builds a strictly longer one. Proposed, not yet confirmed.
+**Longest Road.** The first player with a continuous road of at least 10 segments (bridges included) takes the Longest Road card, worth 2 VP. Another player takes it, and the VP, by building a strictly longer road, for example 11 segments against a holder's 10.
 
 - Anyone may use any bridge for knight movement, but only the owner (or an ally they allow) can extend roads from it.
 - The owner earns 1 VP for the first sea bridge.
@@ -158,7 +165,7 @@ Rivers and sea split the map into regions that you open up with bridges and boat
 
 ## Action cards
 
-Action cards replace the old development cards. A card costs 1 Stone, 1 Sheep and 1 Wheat, you may play 1 per turn, and not on the turn you bought it. Proposed starting deck of 50 cards:
+Action cards replace the old development cards. A card costs 1 Stone, 1 Sheep and 1 Wheat, you may play up to 3 per turn, but not on the turn you bought them. Proposed starting deck of 50 cards:
 
 | Card | Copies | Effect |
 | --- | --- | --- |
