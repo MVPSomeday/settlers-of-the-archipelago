@@ -9,6 +9,8 @@ export interface MapHex {
   island: string;
   /** null on the raider start tile, which yields nothing */
   resource: "sheep" | "wheat" | "clay" | "stone" | "lumber" | "iron" | null;
+  /** dice number 2 to 12 (never 7); null on the raider start tile */
+  number: number | null;
   raiderStart: boolean;
 }
 

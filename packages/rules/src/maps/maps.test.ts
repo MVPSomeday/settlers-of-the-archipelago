@@ -34,4 +34,40 @@ describe("Map 1", () => {
     const cove = map.hexes.find((h) => h.q === map.monsterCove.q && h.r === map.monsterCove.r);
     expect(cove?.island).toBe("A");
   });
+
+  describe("number tokens", () => {
+    const yielding = map.hexes.filter((h) => h.resource !== null);
+    const PIPS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
+    const byKey = new Map(map.hexes.map((h) => [hexKey(h), h]));
+    const hot = (n: number | null) => n === 6 || n === 8;
+    it("gives every yielding hex a number from 2 to 12 except 7, and the raider tile none", () => {
+      expect(yielding).toHaveLength(124);
+      for (const h of yielding) expect(h.number !== null && h.number >= 2 && h.number <= 12 && h.number !== 7).toBe(true);
+      expect(map.hexes.find((h) => h.raiderStart)!.number).toBeNull();
+    });
+    it("uses the planned token mix", () => {
+      const c: Record<number, number> = {};
+      for (const h of yielding) c[h.number!] = (c[h.number!] ?? 0) + 1;
+      expect(c[2]).toBe(6);
+      expect(c[12]).toBe(6);
+      for (const n of [3, 4, 5, 6, 8, 9, 10, 11]) expect(c[n]).toBe(14);
+    });
+    it("never puts two red tokens, or two equal numbers, side by side", () => {
+      for (const h of yielding) {
+        for (const n of neighbors(h)) {
+          const o = byKey.get(hexKey(n));
+          if (!o || o.number === null) continue;
+          expect(hot(h.number) && hot(o.number)).toBe(false);
+          expect(h.number === o.number).toBe(false);
+        }
+      }
+    });
+    it("gives every resource nearly the same total chance of being rolled", () => {
+      const totals: Record<string, number> = {};
+      for (const h of yielding) totals[h.resource!] = (totals[h.resource!] ?? 0) + PIPS[h.number!];
+      const v = Object.values(totals);
+      expect(v).toHaveLength(6);
+      expect(Math.max(...v) - Math.min(...v)).toBeLessThanOrEqual(2);
+    });
+  });
 });

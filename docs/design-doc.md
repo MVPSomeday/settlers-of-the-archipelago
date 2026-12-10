@@ -34,6 +34,8 @@ Maps are selectable in the lobby. Map 1 ships first, and there will be more than
 
 **Starting positions.** Each player places 2 starting settlements on lowlands or highlands of the main island. Peaks and the other islands must be expanded into.
 
+**Number tokens.** Every yielding hex has a dice number from 2 to 12, never 7. The mix follows the original game's flat spread, scaled to the map: 14 tokens each of 3, 4, 5, 6, 8, 9, 10 and 11, and 6 each of 2 and 12 (124 tokens for 124 yielding hexes). 6 and 8 are printed red. The generator balances every board: no two red tokens touch, no number touches itself, each resource gets nearly the same total chance of being rolled, no corner adds up to more than 12 out of 36, and no corner touches three hexes of one resource.
+
 Boards are generated from a template with shuffled resource tiles, so every game differs while islands, levels and rivers stay in their designed places. Map 1 is the fixed example layout.
 
 ## Resources and terrain levels

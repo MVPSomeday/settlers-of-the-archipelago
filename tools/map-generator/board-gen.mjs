@@ -68,6 +68,43 @@ function build(cfg){
   while(bag.length<keys.length)bag.push(...[0,1,2,3,4,5]);bag=bag.slice(0,keys.length);
   for(let i=bag.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
   keys.forEach((k,i)=>land.get(k).res=bag[i]);
+  // ---- number tokens (balanced by simulated annealing) ----
+  const PIPS={2:1,3:2,4:3,5:4,6:5,8:5,9:4,10:3,11:2,12:1};
+  const HL=[...land.values()].filter(h=>!h.raider);
+  let tokens=[];for(const [n,c] of Object.entries(cfg.numbers))for(let i=0;i<c;i++)tokens.push(+n);
+  if(tokens.length!==HL.length)throw new Error(`token count ${tokens.length} != yielding hexes ${HL.length}`);
+  const rn=rng(cfg.seed+7);
+  for(let i=tokens.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[tokens[i],tokens[j]]=[tokens[j],tokens[i]];}
+  HL.forEach((h,i)=>h.num=tokens[i]);
+  const hidx=new Map(HL.map((h,i)=>[K(h.q,h.r),i]));
+  const adjL=HL.map(h=>DIRS.map(d=>hidx.get(K(h.q+d[0],h.r+d[1]))).filter(x=>x!==undefined));
+  const vmap=new Map();HL.forEach((h,i)=>{for(const p of corners(h.q,h.r)){const k=vk(p);if(!vmap.has(k))vmap.set(k,[]);vmap.get(k).push(i);}});
+  const verts=[...vmap.values()].filter(l=>l.length>=2);
+  const isHot=n=>n===6||n===8;
+  const mainIdx=HL.map((h,i)=>h.island==="main"?i:-1).filter(i=>i>=0);
+  const secOf=HL.map(h=>{const [x,y]=px(h.q,h.r);return Math.floor(((Math.atan2(y,x)*180/Math.PI+180)/60))%6;});
+  const varOf=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return a.reduce((x,y)=>x+(y-m)*(y-m),0);};
+  const measure=()=>{
+    let hot=0,same=0,sameRes=0;
+    HL.forEach((h,i)=>{for(const j of adjL[i])if(j>i){if(isHot(h.num)&&isHot(HL[j].num))hot++;if(h.num===HL[j].num)same++;if(h.res===HL[j].res)sameRes++;}});
+    const rp=[0,0,0,0,0,0],rpm=[0,0,0,0,0,0];HL.forEach(h=>rp[h.res]+=PIPS[h.num]);mainIdx.forEach(i=>rpm[HL[i].res]+=PIPS[HL[i].num]);
+    const sec=[0,0,0,0,0,0];mainIdx.forEach(i=>sec[secOf[i]]+=PIPS[HL[i].num]);
+    let vpen=0,clump=0,vmax=0;
+    for(const l of verts){let sm=0;for(const i of l)sm+=PIPS[HL[i].num];if(sm>vmax)vmax=sm;if(sm>12)vpen+=(sm-12)*(sm-12);if(l.length===3&&HL[l[0]].res===HL[l[1]].res&&HL[l[1]].res===HL[l[2]].res)clump++;}
+    return {hot,same,sameRes,rp,rpm,sec,vpen,clump,vmax};
+  };
+  const costOf=m=>1000*m.hot+300*m.same+4*m.sameRes+30*varOf(m.rp)+60*varOf(m.rpm)+25*m.vpen+40*m.clump+4*varOf(m.sec);
+  let cur=costOf(measure());const iters=cfg.annealIters||80000;
+  for(let it=0;it<iters;it++){
+    const T=40*Math.pow(0.01/40*40,it/iters)+0.3;const a=Math.floor(rn()*HL.length),b=Math.floor(rn()*HL.length);if(a===b)continue;
+    const resMove=rn()<0.3;
+    if(resMove){if(HL[a].res===HL[b].res)continue;[HL[a].res,HL[b].res]=[HL[b].res,HL[a].res];}
+    else{if(HL[a].num===HL[b].num)continue;[HL[a].num,HL[b].num]=[HL[b].num,HL[a].num];}
+    const c=costOf(measure());
+    if(c<=cur||rn()<Math.exp((cur-c)/T))cur=c;else{if(resMove)[HL[a].res,HL[b].res]=[HL[b].res,HL[a].res];else[HL[a].num,HL[b].num]=[HL[b].num,HL[a].num];}
+  }
+  const finalM=measure();finalM.cost=cur;
+  var NUMSTATS=finalM;
   // vertex graph + elevation
   const vcount=new Map(),adj=new Map(),vel=new Map();
   for(const h of land.values()){const c=corners(h.q,h.r);for(let i=0;i<6;i++){const a=vk(c[i]),b=vk(c[(i+1)%6]);vcount.set(a,(vcount.get(a)||0)+1);vel.set(a,(vel.get(a)||0)+(h.elev??0));
@@ -88,11 +125,11 @@ function build(cfg){
     }
     rivers.push(path);
   }
-  return {land,rivers,bridgesGap};
+  return {land,rivers,bridgesGap,NUMSTATS};
 }
 
 function render(cfg,title){
-  const {land,rivers,bridgesGap}=build(cfg);
+  const {land,rivers,bridgesGap,NUMSTATS}=build(cfg);
   const W=cfg.view[2],H=cfg.view[3],X0=cfg.view[0],Y0=cfg.view[1];
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X0} ${Y0} ${W} ${H}" role="img" aria-label="${title}" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif">`;
   s+=`<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="#cfe6f3"/>`;
@@ -105,8 +142,9 @@ function render(cfg,title){
     s+=`<polygon points="${c}" fill="${h.raider?"#ead9a4":LEVEL[h.level]}" stroke="#6f7b5c" stroke-width="1"/>`;
     if(h.level===3){const [x,y]=px(h.q,h.r);s+=`<polygon points="${x-9},${y-6} ${x},${y-17} ${x+9},${y-6}" fill="#fff" opacity="0.55"/>`;}
     if(h.raider){const [x,y]=px(h.q,h.r);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#3b2a20" opacity="0.9"/><text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" font-size="16" text-anchor="middle">🥷</text><text x="${x.toFixed(1)}" y="${(y+21).toFixed(1)}" font-size="7" font-weight="700" text-anchor="middle" fill="#5a4630">no yield</text>`;continue;}
-    const [x,y]=px(h.q,h.r);const R=RES[h.res];
-    s+=`<circle cx="${x.toFixed(1)}" cy="${(y+2).toFixed(1)}" r="8" fill="${R[2]}" stroke="#444" stroke-width="0.7"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="8.5" font-weight="600" text-anchor="middle" fill="${R[3]}">${R[0]}</text>`;
+    const [x,y]=px(h.q,h.r);const R=RES[h.res];const hot=h.num===6||h.num===8;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${(y-8).toFixed(1)}" r="7" fill="${R[2]}" stroke="#444" stroke-width="0.7"/><text x="${x.toFixed(1)}" y="${(y-5.2).toFixed(1)}" font-size="7.5" font-weight="600" text-anchor="middle" fill="${R[3]}">${R[0]}</text>`;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${(y+8).toFixed(1)}" r="9" fill="#f7edcf" stroke="#7a6a3a" stroke-width="0.9"/><text x="${x.toFixed(1)}" y="${(y+11.6).toFixed(1)}" font-size="${h.num>=10?9.5:11}" font-weight="700" text-anchor="middle" fill="${hot?"#c0262d":"#2b2b2b"}">${h.num}</text>`;
   }
   // coast outline (thicker): draw edges where neighbour not land
   for(const h of land.values()){const c=corners(h.q,h.r);for(let i=0;i<6;i++){
@@ -143,8 +181,8 @@ function render(cfg,title){
   s+=`</svg>`;
   const counts={};const isl={};for(const h of land.values()){const k=h.island==="main"?`main-${h.level}`:"other";counts[k]=(counts[k]||0)+1;isl[h.island]=(isl[h.island]||0)+1;}
   const total=land.size, main=[1,2,3].reduce((a,l)=>a+(counts[`main-${l}`]||0),0);
-  const data={hexes:[...land.values()].map(h=>({q:h.q,r:h.r,level:h.level,island:h.island,resource:h.raider?null:RES[h.res][1].toLowerCase(),raiderStart:!!h.raider})).sort((a,b)=>a.r-b.r||a.q-b.q),bridgeSpots:bridgesGap.map(g=>({from:{q:g.m[0],r:g.m[1]},to:{q:g.h[0],r:g.h[1]}})),monsterCove:{q:cfg.cove[0],r:cfg.cove[1]},rivers:rivers.map(p=>p.map(v=>v.split(',').map(Number))),riversNote:'polylines along hex edges in drawing units (hex size 21, pointy-top, x = 21*sqrt(3)*(q+r/2), y = 31.5*r)'};
-  return {svg:s,data,stats:{total,main,L1:counts["main-1"],L2:counts["main-2"],L3:counts["main-3"],rivers:rivers.length,bridges:bridgeMarks.length,gapBridges:bridgesGap.length,islands:isl,islandHighland:[...land.values()].filter(h=>h.island!=="main"&&h.level===2).length}};
+  const data={hexes:[...land.values()].map(h=>({q:h.q,r:h.r,level:h.level,island:h.island,resource:h.raider?null:RES[h.res][1].toLowerCase(),number:h.raider?null:h.num,raiderStart:!!h.raider})).sort((a,b)=>a.r-b.r||a.q-b.q),bridgeSpots:bridgesGap.map(g=>({from:{q:g.m[0],r:g.m[1]},to:{q:g.h[0],r:g.h[1]}})),monsterCove:{q:cfg.cove[0],r:cfg.cove[1]},rivers:rivers.map(p=>p.map(v=>v.split(',').map(Number))),riversNote:'polylines along hex edges in drawing units (hex size 21, pointy-top, x = 21*sqrt(3)*(q+r/2), y = 31.5*r)'};
+  return {svg:s,data,stats:{total,main,L1:counts["main-1"],L2:counts["main-2"],L3:counts["main-3"],rivers:rivers.length,bridges:bridgeMarks.length,gapBridges:bridgesGap.length,islands:isl,numbers:NUMSTATS,islandHighland:[...land.values()].filter(h=>h.island!=="main"&&h.level===2).length}};
 }
 
 function disk(cq,cr,rad,drop=[]){const out=[];for(let q=cq-rad;q<=cq+rad;q++)for(let r=cr-rad;r<=cr+rad;r++){const dq=q-cq,dr=r-cr;if(Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr))<=rad&&!drop.some(x=>x[0]===q&&x[1]===r))out.push([q,r]);}return out;}
@@ -156,7 +194,7 @@ const aC=[-4,-7];
 const aHexes=disk(aC[0],aC[1],2,[[aC[0]-2,aC[1]+2],[aC[0]+2,aC[1]-2]]);
 const A1=+process.argv[4]||74;
 const full={ seed:31, mainR:3, ring4:24, ring5:11, blobR:4.2, satellites:4, valleys:2, peakShare:0.14, highShare:0.30, rivers:4, riverSpacing:100,
-  hug:{a0:+process.argv[3]||-22,a1:A1,width:2,bridges:4},
+  numbers:{2:6,3:14,4:14,5:14,6:14,8:14,9:14,10:14,11:14,12:6}, hug:{a0:+process.argv[3]||-22,a1:A1,width:2,bridges:4},
   islands:[
     {id:"A",hexes:aHexes},
     {id:"s1",hexes:tri(-9,3)},{id:"s2",hexes:tri(2,-9)},{id:"s3",hexes:tri(7,-7)},{id:"s4",hexes:tri(-8,8)},
