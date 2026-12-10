@@ -13,6 +13,7 @@ describe("build table", () => {
   it("matches the design doc build times", () => {
     expect(BUILDS.settlement.turns).toBe(2);
     expect(BUILDS.fortress.turns).toBe(3);
+    expect(BUILDS.fortress.cost).toEqual({ stone: 2, iron: 2, clay: 2 });
     expect(BUILDS.road.turns).toBe(1);
   });
   it("adds clay and turns for uphill roads", () => {

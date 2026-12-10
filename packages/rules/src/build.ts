@@ -19,7 +19,7 @@ export const BUILDS: Record<BuildKind, BuildSpec> = {
   /** crosses the 1-hex sea channel to the near island / island B */
   seaBridge: { cost: { lumber: 2, stone: 2, iron: 1 }, turns: 2 },
   city: { cost: { stone: 3, wheat: 2 }, turns: 2 },
-  fortress: { cost: { stone: 2, iron: 2, clay: 1 }, turns: 3 },
+  fortress: { cost: { stone: 2, iron: 2, clay: 2 }, turns: 3 },
 };
 
 export function roadSpec(levelsClimbed: number): BuildSpec {

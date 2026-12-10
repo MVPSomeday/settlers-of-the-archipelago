@@ -83,11 +83,13 @@ A turn has four phases. Phases 1 to 3 belong to the active player; trading offer
 | River bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses one river border between two land hexes |
 | Sea bridge | 2 Lumber, 2 Stone, 1 Iron | 2 | Crosses the 1-hex sea channel to the near island / island B |
 | City (upgrade) | 3 Stone, 2 Wheat | 2 | 2 VP, double yield |
-| Fortress (upgrade) | 2 Stone, 2 Iron, 1 Clay | 3 | 3 VP, trains knights, blocks raider on its hexes |
+| Fortress (upgrade) | 2 Stone, 2 Iron, 2 Clay | 3 | 3 VP (1 more than a city), trains knights, protects 1 chosen hex from the raider |
 
-A player can have at most 2 projects in progress at once (proposed), so long builds are a real choice. One-turn builds still finish at the end of the same turn, so roads feel as quick as today.
+There is no limit on projects in progress, so you can always spend a large hand before a 7. Build times are what balance this: slow pieces tie up resources for turns before they pay off.
 
-**Out-of-turn trading.** Any player can post a trade offer at any time through an in-game Offer panel, so there is no shouting across voice chat. An offer names what you give, what you want and optionally who may accept. Everyone sees offers in one shared list; the first to accept wins it, and the offerer can cancel until then. Players can trade any resource or action card. **Not tradeable:** knights and any card that gives victory points (Landmark, largest army).
+**Out-of-turn trading.** Any player can post a trade offer at any time through an in-game Offer panel, so there is no shouting across voice chat. An offer names what you give, what you want and optionally who may accept. Everyone sees offers in one shared list; the first to accept wins it, and the offerer can cancel until then. Players can trade any resource or action card.
+
+**Auctions.** An offer can instead be posted as an auction: the offerer puts up a resource and everyone else can bid on it with resources of their own (proposed rules: bids are held in escrow, the auction lasts 30 seconds unless the offerer accepts a bid sooner, a bid must beat the current best, and the highest bid wins when time runs out; the offerer can set a minimum bid or withdraw before the first bid). **Not tradeable:** knights and any card that gives victory points (Landmark, largest army).
 
 **Turn timer.** Each turn has 2 minutes. The clock shows 90 seconds. When it runs out, a hidden extra 30 seconds is revealed and counts down in a different colour. If that also runs out, the turn ends automatically and any unfinished build choice is cancelled.
 
@@ -108,6 +110,7 @@ Knights become physical pieces on the map, the robber becomes a land raider that
 
 - On a 7, the roller moves either the land raider to any land hex or the sea monster to any sea hex (see below). That hex stops producing and the roller steals 1 card from a player there.
 - **Knights block it:** the raider cannot enter a hex holding 2 or more knights, and buildings guarded by any knight cannot be stolen from.
+- **Fortress:** a fortress protects 1 chosen hex touching it from the raider (the raider cannot be placed there). You may change the chosen hex at the start of your turn.
 - Players with more than 9 cards discard half on a 7 (higher than the usual limit because of 6 resources).
 
 **Sea monster (new)**
