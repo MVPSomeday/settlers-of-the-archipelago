@@ -29,6 +29,20 @@ export interface MapPort {
   resource: "sheep" | "wheat" | "clay" | "stone" | "lumber" | "iron" | null;
 }
 
+/** One river border: the edge of hex `a` in direction `dir` (see EDGE_DIRS in the generator) is shared with hex `b`. */
+export interface MapRiverEdge {
+  a: { q: number; r: number };
+  b: { q: number; r: number };
+  dir: number;
+}
+
+export interface MapRiver {
+  /** polyline in drawing units, see riversNote */
+  polyline: number[][];
+  /** ordered from spring to mouth; consecutive edges share a corner */
+  edges: MapRiverEdge[];
+}
+
 export interface MapDef {
   id: string;
   /** maps of one design in several sizes share a family, e.g. "map-1" */
@@ -40,11 +54,11 @@ export interface MapDef {
   islands: Record<string, string>;
   hexes: MapHex[];
   /** example 1-hex bridge crossings over the sea channel */
-  bridgeSpots: { from: { q: number; r: number }; to: { q: number; r: number } }[];
+  seaBridgeSpots: { from: { q: number; r: number }; to: { q: number; r: number } }[];
   monsterCove: { q: number; r: number };
   /** harbours on sea hexes along the coasts */
   ports: MapPort[];
-  /** river polylines in drawing units, see riversNote */
-  rivers: number[][][];
+  /** rivers: each runs along hex borders between two land hexes and ends at the coast */
+  rivers: MapRiver[];
   riversNote: string;
 }

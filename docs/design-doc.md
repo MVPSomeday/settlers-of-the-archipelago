@@ -27,7 +27,7 @@ Maps are selectable in the lobby. Map 1 ships first, and there will be more than
 
 **Heights.** Terrain levels are scattered across the main island like real terrain: several peak areas, highland ridges and low valleys, not neat rings. Level 1 is lowland, level 2 highland, level 3 peak. The other islands have lowland with some highland patches. Every level can hold any resource.
 
-**Rivers** start on high ground and run along hex edges downhill to the sea, splitting the main island into regions. Crossing a river needs a bridge (see Rivers, bridges and boats).
+**Rivers** start on high ground and run along hex edges downhill to the sea, splitting the main island into regions. Rivers are the borders between hexes, and crossing one needs a bridge (see Rivers, bridges and boats).
 
 **Channel.** The near island and island B are one curved island separated from the main island by a single hex of water along its whole length, so a bridge can be built at many points. Boats are only needed for far island A and the small islands.
 
@@ -80,7 +80,8 @@ A turn has four phases. Phases 1 to 3 belong to the active player; trading offer
 | Boat | 1 Lumber, 1 Sheep, 1 Iron | 1 | Carries 1 settler or 2 knights |
 | Settlement | 1 Lumber, 1 Clay, 1 Sheep, 1 Wheat | 2 | 1 VP |
 | Knight | 1 Iron, 1 Wheat, 1 Sheep | 1 | Trained at a city or fortress |
-| Bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses a river or the 1-tile gap to the near island |
+| River bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses one river border between two land hexes |
+| Sea bridge | 2 Lumber, 2 Stone, 1 Iron | 2 (not yet confirmed) | Crosses the 1-hex sea channel to the near island / island B |
 | City (upgrade) | 3 Stone, 2 Wheat | 2 | 2 VP, double yield |
 | Fortress (upgrade) | 2 Stone, 2 Iron, 1 Clay | 3 | 3 VP, trains knights, blocks raider on its hexes |
 
@@ -127,12 +128,23 @@ Knights become physical pieces on the map, the robber becomes a land raider that
 
 Rivers and sea split the map into regions that you open up with bridges and boats.
 
-**Rivers** run along hex edges. A road may not cross a river edge without a bridge on it. Settlements next to a river get a free 1 Wheat whenever that river's source hex rolls (optional fertility bonus).
+**Rivers are hex borders.** A river runs along the shared edge between two land hexes, from high ground down to the coast, so it is a wall between neighbouring hexes. Every river edge sits between two land hexes (never on a coastline) and each river ends at the sea, so it always splits the island into banks. Map data stores each river as an ordered list of border edges (hex A, hex B, direction).
 
-**Bridges** are built on a river edge or across the 1-tile sea gap between the main island and the near island. Bridges cannot be built anywhere else.
+- **Roads and buildings.** A road cannot be laid on a river edge. A road can only continue past a river through a bridge on that border.
+- **Road connection at a corner.** Two roads that meet at a corner are connected only if they touch a common land hex, or one of them is a bridge. So at a river mouth, roads on opposite banks do not connect until someone bridges. Walking round a river's spring is allowed, because rivers are obstacles, not full walls.
+- **Knights and raider.** A knight cannot step between two hexes separated by a river edge unless a bridge stands on that edge. Sea crossings need a boat or a sea bridge.
+- **Settlements** can sit on a river bank corner as normal.
+
+**Two kinds of bridge**
+
+- **River bridge** (2 Lumber, 1 Clay, 1 Iron, 2 turns) is built on a river edge and links the two hexes it separates.
+- **Sea bridge** (2 Lumber, 2 Stone, 1 Iron) is built across the 1-hex channel to the near island and island B. The channel can be bridged at many points. Build time is 2 turns until you say otherwise.
+- **Every bridge counts as a road segment** for the Longest Road bonus, whichever kind it is.
+
+**Longest Road.** First to a continuous road (bridges included) of at least 5 segments takes the Longest Road card, worth 2 VP, and loses it to anyone who builds a strictly longer one. Proposed, not yet confirmed.
 
 - Anyone may use any bridge for knight movement, but only the owner (or an ally they allow) can extend roads from it.
-- The owner earns 1 VP for the first bridge to the near island.
+- The owner earns 1 VP for the first sea bridge.
 - A bridge can be destroyed by the Sabotage action card unless a knight stands at one end.
 
 **Boats** are pieces that start at a coastal settlement or harbour.

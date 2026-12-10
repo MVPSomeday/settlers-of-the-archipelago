@@ -23,3 +23,10 @@ describe("build table", () => {
     expect(RESOURCES).toContain("lumber");
   });
 });
+
+describe("bridge categories", () => {
+  it("prices river and sea bridges separately", () => {
+    expect(BUILDS.riverBridge.cost).toEqual({ lumber: 2, clay: 1, iron: 1 });
+    expect(BUILDS.seaBridge.cost).toEqual({ lumber: 2, stone: 2, iron: 1 });
+  });
+});

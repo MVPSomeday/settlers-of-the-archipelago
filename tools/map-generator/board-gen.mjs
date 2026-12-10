@@ -143,17 +143,29 @@ function build(cfg){
   // river sources: highest vertices among peaks, spaced apart
   const cand=[...vcount.keys()].filter(v=>vcount.get(v)===3).sort((a,b)=>vel.get(b)-vel.get(a));
   const starts=[];for(const v of cand){const p=vcoord(v);if(starts.every(w=>{const q=vcoord(w);return Math.hypot(p[0]-q[0],p[1]-q[1])>cfg.riverSpacing;}))starts.push(v);if(starts.length>=cfg.rivers)break;}
-  const rivers=[];
-  for(const best of starts){
-    const path=[best];const seen=new Set(path);let cur=best;
+  // river edges: only interior (land|land) hex borders
+  const ek=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+  const emap=new Map();
+  for(const h of land.values()){const c=corners(h.q,h.r);for(let i=0;i<6;i++){const k=ek(vk(c[i]),vk(c[(i+1)%6]));if(!emap.has(k))emap.set(k,[]);emap.get(k).push({q:h.q,r:h.r,dir:i});}}
+  const iadj=new Map();
+  for(const [k,hs] of emap){if(hs.length!==2)continue;const [a,b]=k.split("|");if(!iadj.has(a))iadj.set(a,new Set());if(!iadj.has(b))iadj.set(b,new Set());iadj.get(a).add(b);iadj.get(b).add(a);}
+  const allStarts=[...vcount.keys()].filter(v=>vcount.get(v)===3&&iadj.has(v)).sort((a,b)=>vel.get(b)-vel.get(a));
+  const rivers=[];const usedV=new Set();
+  const walk=start=>{const path=[start];const seen=new Set(path);let cur=start;
     for(let step=0;step<90;step++){
-      if(vcount.get(cur)<3&&step>0)break;
+      if(vcount.get(cur)<3&&step>0)return path;
       let nb=null,bs=1e9;
-      for(const n of adj.get(cur)){if(seen.has(n))continue;const sc=vel.get(n)+rand()*0.12-0.015*Math.hypot(...vcoord(n))/SIZE;if(sc<bs){bs=sc;nb=n;}}
-      if(!nb)break;path.push(nb);seen.add(nb);cur=nb;
-    }
-    rivers.push(path);
-  }
+      for(const n of iadj.get(cur)||[]){if(seen.has(n)||usedV.has(n))continue;const sc=vel.get(n)+rand()*0.12-0.015*Math.hypot(...vcoord(n))/SIZE;if(sc<bs){bs=sc;nb=n;}}
+      if(!nb)return null;path.push(nb);seen.add(nb);cur=nb;}
+    return null;};
+  for(const v of allStarts){if(rivers.length>=cfg.rivers)break;
+    const p=vcoord(v);if(!rivers.every(r=>{const q=vcoord(r.path[0]);return Math.hypot(p[0]-q[0],p[1]-q[1])>cfg.riverSpacing;}))continue;
+    if(usedV.has(v))continue;
+    const path=walk(v);if(!path||path.length<6)continue;
+    path.forEach(x=>usedV.add(x));
+    const edges=[];for(let i=0;i<path.length-1;i++){const hs=emap.get(ek(path[i],path[i+1]));edges.push({a:{q:hs[0].q,r:hs[0].r},b:{q:hs[1].q,r:hs[1].r},dir:hs[0].dir});}
+    rivers.push({path,edges});}
+  if(rivers.length<cfg.rivers)throw new Error("only placed "+rivers.length+" rivers");
   return {land,rivers,bridgesGap,NUMSTATS,PORTS};
 }
 
@@ -181,7 +193,7 @@ function render(cfg,title){
     if(!land.has(K(h.q+d[0],h.r+d[1]))){const a=c[i],b=c[(i+1)%6];s+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#4a6b52" stroke-width="2.2" stroke-linecap="round"/>`;}}}
   // rivers + bridge spots
   const bridgeMarks=[];
-  rivers.forEach(path=>{
+  rivers.forEach(({path})=>{
     const pts=path.map(v=>v);
     s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="#2b86c5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
     for(let i=2;i<path.length-1;i+=3){const a=path[i].split(",").map(Number),b=path[i+1].split(",").map(Number);bridgeMarks.push([(a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI]);}
@@ -215,8 +227,8 @@ function render(cfg,title){
   s+=`</svg>`;
   const counts={};const isl={};for(const h of land.values()){const k=h.island==="main"?`main-${h.level}`:"other";counts[k]=(counts[k]||0)+1;isl[h.island]=(isl[h.island]||0)+1;}
   const total=land.size, main=[1,2,3].reduce((a,l)=>a+(counts[`main-${l}`]||0),0);
-  const data={hexes:[...land.values()].map(h=>({q:h.q,r:h.r,level:h.level,island:h.island,resource:h.raider?null:RES[h.res][1].toLowerCase(),number:h.raider?null:h.num,raiderStart:!!h.raider})).sort((a,b)=>a.r-b.r||a.q-b.q),bridgeSpots:bridgesGap.map(g=>({from:{q:g.m[0],r:g.m[1]},to:{q:g.h[0],r:g.h[1]}})),monsterCove:{q:cfg.cove[0],r:cfg.cove[1]},ports:PORTS.map(p=>({island:p.island,land:{q:p.land[0],r:p.land[1]},sea:{q:p.sea[0],r:p.sea[1]},edge:p.dir,ratio:p.ratio,resource:p.resource})),rivers:rivers.map(p=>p.map(v=>v.split(',').map(Number))),riversNote:'polylines along hex edges in drawing units (hex size 21, pointy-top, x = 21*sqrt(3)*(q+r/2), y = 31.5*r)'};
-  return {svg:s,data,stats:{total,main,L1:counts["main-1"],L2:counts["main-2"],L3:counts["main-3"],rivers:rivers.length,bridges:bridgeMarks.length,gapBridges:bridgesGap.length,islands:isl,numbers:NUMSTATS,ports:PORTS.reduce((a,p)=>{a[p.island]=(a[p.island]||0)+1;return a;},{}),portTotals:{generic:PORTS.filter(p=>!p.resource).length,specific:PORTS.filter(p=>p.resource).length},islandHighland:[...land.values()].filter(h=>h.island!=="main"&&h.level===2).length}};
+  const data={hexes:[...land.values()].map(h=>({q:h.q,r:h.r,level:h.level,island:h.island,resource:h.raider?null:RES[h.res][1].toLowerCase(),number:h.raider?null:h.num,raiderStart:!!h.raider})).sort((a,b)=>a.r-b.r||a.q-b.q),seaBridgeSpots:bridgesGap.map(g=>({from:{q:g.m[0],r:g.m[1]},to:{q:g.h[0],r:g.h[1]}})),monsterCove:{q:cfg.cove[0],r:cfg.cove[1]},ports:PORTS.map(p=>({island:p.island,land:{q:p.land[0],r:p.land[1]},sea:{q:p.sea[0],r:p.sea[1]},edge:p.dir,ratio:p.ratio,resource:p.resource})),rivers:rivers.map(r=>({polyline:r.path.map(v=>v.split(',').map(Number)),edges:r.edges})),riversNote:'polylines along hex edges in drawing units (hex size 21, pointy-top, x = 21*sqrt(3)*(q+r/2), y = 31.5*r)'};
+  return {svg:s,data,stats:{total,main,L1:counts["main-1"],L2:counts["main-2"],L3:counts["main-3"],rivers:rivers.length,riverEdges:rivers.reduce((a,r)=>a+r.edges.length,0),bridges:bridgeMarks.length,gapBridges:bridgesGap.length,islands:isl,numbers:NUMSTATS,ports:PORTS.reduce((a,p)=>{a[p.island]=(a[p.island]||0)+1;return a;},{}),portTotals:{generic:PORTS.filter(p=>!p.resource).length,specific:PORTS.filter(p=>p.resource).length},islandHighland:[...land.values()].filter(h=>h.island!=="main"&&h.level===2).length}};
 }
 
 function disk(cq,cr,rad,drop=[]){const out=[];for(let q=cq-rad;q<=cq+rad;q++)for(let r=cr-rad;r<=cr+rad;r++){const dq=q-cq,dr=r-cr;if(Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr))<=rad&&!drop.some(x=>x[0]===q&&x[1]===r))out.push([q,r]);}return out;}

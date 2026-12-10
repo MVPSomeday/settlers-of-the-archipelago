@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAPS, getMap, mapsForPlayerCount } from "./index.js";
-import { hexKey, neighbors } from "../hex.js";
+import { hexKey, neighbors, distance } from "../hex.js";
+import { canKnightStep, borderKey, riverBorders } from "../river.js";
 
 const EDGE_DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 
@@ -47,8 +48,8 @@ describe.each([
     });
     it("keeps each bridge spot across exactly one sea hex", () => {
       const land = new Set(map.hexes.map(hexKey));
-      expect(map.bridgeSpots.length).toBeGreaterThan(1);
-      for (const b of map.bridgeSpots) {
+      expect(map.seaBridgeSpots.length).toBeGreaterThan(1);
+      for (const b of map.seaBridgeSpots) {
         const between = neighbors(b.from).filter((n) => neighbors(b.to).some((m) => hexKey(m) === hexKey(n)));
         expect(between.some((h) => !land.has(hexKey(h)))).toBe(true);
       }
@@ -130,5 +131,38 @@ describe.each([
         expect(touching.size).toBe(1);
       }
     });
+  });
+});
+
+describe.each(MAPS)("$name rivers", (map) => {
+  const land = new Set(map.hexes.map(hexKey));
+  it("has several rivers, each a chain of interior borders", () => {
+    expect(map.rivers.length).toBeGreaterThanOrEqual(3);
+    for (const r of map.rivers) {
+      expect(r.edges.length).toBeGreaterThanOrEqual(5);
+      expect(r.polyline.length).toBe(r.edges.length + 1);
+      for (const e of r.edges) {
+        expect(land.has(hexKey(e.a)) && land.has(hexKey(e.b))).toBe(true);
+        expect(distance(e.a, e.b)).toBe(1);
+      }
+      for (let i = 1; i < r.edges.length; i++) {
+        const p = r.edges[i - 1];
+        const c = r.edges[i];
+        const shared = [p.a, p.b].some((h) => [c.a, c.b].some((g) => hexKey(g) === hexKey(h)));
+        expect(shared).toBe(true);
+      }
+    }
+  });
+  it("blocks knights across a river border until a bridge is built", () => {
+    const e = map.rivers[0].edges[0];
+    expect(canKnightStep(map, e.a, e.b)).toBe(false);
+    expect(canKnightStep(map, e.a, e.b, new Set([borderKey(e.a, e.b)]))).toBe(true);
+  });
+  it("does not block steps between hexes without a river", () => {
+    const rb = riverBorders(map);
+    const h = map.hexes[0];
+    const n = neighbors(h).find((x) => land.has(hexKey(x)) && !rb.has(borderKey(h, x)));
+    expect(n).toBeDefined();
+    expect(canKnightStep(map, h, n!)).toBe(true);
   });
 });
