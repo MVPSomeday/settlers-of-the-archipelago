@@ -131,7 +131,7 @@ Rivers and sea split the map into regions that you open up with bridges and boat
 **Rivers are hex borders.** A river runs along the shared edge between two land hexes, from high ground down to the coast, so it is a wall between neighbouring hexes. Every river edge sits between two land hexes (never on a coastline) and each river ends at the sea, so it always splits the island into banks. Map data stores each river as an ordered list of border edges (hex A, hex B, direction).
 
 - **Roads and buildings.** A road cannot be laid on a river edge. A road can only continue past a river through a bridge on that border.
-- **Road connection at a corner.** Two roads that meet at a corner are connected only if they touch a common land hex, or one of them is a bridge. So at a river mouth, roads on opposite banks do not connect until someone bridges. The corner where a river starts (its spring) is blocked: nothing can be built on it, and a road cannot pass through it. A bridge on the river edge at the spring can cross it.
+- **Road connection at a corner.** Two roads that meet at a corner are connected only if they touch a common land hex, or one of them is a bridge. So at a river mouth, roads on opposite banks do not connect until someone bridges. No settlement can be placed on the corner where a river starts (its spring). Roads may use that corner as normal, and the river edge there can still be bridged.
 - **Knights and raider.** A knight cannot step between two hexes separated by a river edge unless a bridge stands on that edge. Sea crossings need a boat or a sea bridge.
 - **Settlements** can sit on a river bank corner as normal.
 
