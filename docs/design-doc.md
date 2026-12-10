@@ -148,7 +148,7 @@ Rivers and sea split the map into regions that you open up with bridges and boat
 
 - Anyone may use any bridge for knight movement, but only the owner (or an ally they allow) can extend roads from it.
 - The owner earns 1 VP for the first sea bridge.
-- A bridge can be destroyed by the Sabotage action card unless a knight stands at one end.
+- Bridges cannot be destroyed by Sabotage.
 
 **Boats** are pieces that start at a coastal settlement or harbour.
 
@@ -162,18 +162,19 @@ Action cards replace the old development cards. A card costs 1 Stone, 1 Sheep an
 
 | Card | Copies | Effect |
 | --- | --- | --- |
-| Rally | 8 | Place 1 free knight at your city or fortress (still pays upkeep) |
+| Rally | 6 | Place 1 free knight at your city or fortress (still pays upkeep) |
 | Forced March | 5 | Move all your knights up to 2 extra hexes this turn |
 | Master Builders | 5 | Advance one of your projects by 2 turns |
 | Harpoon | 3 | Move the sea monster up to 5 sea hexes, or drive it back to its cove |
 | Lure the Beast | 3 | Move the sea monster up to 3 sea hexes toward a rival boat or coast |
-| Sabotage | 3 | Destroy an unguarded bridge or a rival scaffold |
+| Sabotage | 3 | Destroy a rival scaffold (a building under construction). Never bridges or finished pieces |
 | Bandit Tip-off | 4 | Move the land raider now, without stealing |
 | Monopoly Market | 3 | Name a resource; each player gives you 1 of it |
 | Bountiful Harvest | 4 | Take any 2 resources from the bank |
 | Surveyor | 4 | Build 2 roads for free, ignoring level costs (still takes build turns) |
-| Tidewind | 3 | All your boats move 3 extra hexes this turn |
-| Landmark | 5 | 1 hidden VP, revealed when you win |
+| Tidewind | 3 | All your boats move 2 extra hexes this turn |
+| Market Manipulation | 3 | Change the number token on a hex you have a building on to any number you choose except 7 (permanent) |
+| Landmark | 4 | 1 hidden VP, revealed when you win |
 
 Counts are a first guess and will be tuned in playtests.
 
