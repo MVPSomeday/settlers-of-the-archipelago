@@ -60,7 +60,7 @@ Tiles are dealt so each resource appears about equally on each level and island.
 
 - **Building uphill.** A road that climbs a level costs 1 extra Clay and takes 1 extra build turn.
 - **Better yields up high.** A settlement on level 3 collects 1 extra resource when its hex rolls a 6 or 8.
-- **Defence bonus.** Knights on a higher level than an attacker get +1 strength.
+- **Archer height.** Archers shoot better from higher ground (see Archers). Knights get no height bonus.
 
 ## Turn structure and multi-turn building
 
@@ -100,7 +100,7 @@ Knights become physical pieces on the map, the robber becomes a land raider that
 **Knights**
 
 - A knight is a piece placed on a hex (not a card). It defends every building of yours touching that hex.
-- Strength 1 each, +1 on higher ground, +1 next to your fortress. Max 2 of your knights per hex.
+- Strength 1 each, with no height or fortress bonuses. Max 2 of your knights per hex.
 - A knight moves up to 2 hexes per turn along your roads, or 1 hex off-road. Crossing a river needs a bridge; crossing sea needs a boat.
 - **Upkeep:** at the start of your turn, pay 1 Wheat per 3 knights or one knight goes home.
 - **Combat:** knights never fight other players. A knight can attack the land raider or the sea monster when next to it (see the combat dice below). Rival scaffolds can only be destroyed with the Sabotage action card.
@@ -125,13 +125,13 @@ Knights become physical pieces on the map, the robber becomes a land raider that
 
 - An archer costs 1 Sheep, 1 Wheat and 1 Lumber and needs no city or fortress, so you can have one early. Build time is 1 turn.
 - An archer has a range of 2 hexes on land, but only 1 hex while on water. Archers can be carried on boats. Only archers in range can fire. It defends buildings on every hex, and boats, within 2 hexes of it. When the land raider or sea monster is moved so that it would rob or sink something the archer defends, the archer shoots first.
-- The archer rolls one die with advantage (roll twice, keep the higher). A 4 or more is a hit, with a high ground bonus when shooting at a target on lower terrain: an archer on level 2 (midland) hits on 3 or more, and an archer on level 3 (high ground) hits on 2 or more, so only a 1 misses. At equal terrain, or from a boat, a hit always needs 4 or more. A hit prevents the following: Against the raider, the roller cannot rob you and must choose another player on that hex; the hex is still blocked. Against the sea monster, your boat is not sunk (one hit is enough, so with several archers it sinks only if all of them miss), but the hexes next to it are still blocked. A roll below the hit number is a miss and the action happens regardless.
+- The archer rolls one die with advantage (roll twice, keep the higher). A 4 or more is a hit, with a high ground bonus when shooting at a target on lower terrain: an archer on level 2 (midland) hits on 3 or more, and an archer on level 3 (high ground) hits on 2 or more, so only a 1 misses. A fortress counts as +1 to the land height of archers on hexes touching it (up to level 3), so it raises the archer's level for this bonus and gives no extra advantage on the roll. At equal terrain, or from a boat, a hit always needs 4 or more. A hit prevents the following: Against the raider, the roller cannot rob you and must choose another player on that hex; the hex is still blocked. Against the sea monster, your boat is not sunk (one hit is enough, so with several archers it sinks only if all of them miss), but the hexes next to it are still blocked. A roll below the hit number is a miss and the action happens regardless.
 - **Risk.** On a miss the archer dies if it stands on lowland, on a boat, on the coast or on a sea bridge. An archer at least 1 hex inland that shot at a target more than 1 hex away survives a miss.
 - Archers do not fight in the combat dice below and are not knights. Build time of 1 turn is confirmed.
 
 **Combat dice (Risk-style)**
 
-- The attacker rolls 1 to 3 dice (1 per knight, plus 1 for height or fortress bonus, max 3). The defender rolls 1 or 2. Compare highest to highest, then second to second. The higher die wins that pairing; ties go to the defender. Each lost pairing removes one knight.
+- The attacker rolls 1 to 3 dice (1 per knight, max 3). The defender rolls 1 or 2. Compare highest to highest, then second to second. The higher die wins that pairing; ties go to the defender. Each lost pairing removes one knight.
 - **Knights versus the raider or sea monster:** the monster is sneaky. In round 1 it has advantage (rolls each die twice and keeps the higher). In round 2, and round 3 if the fight is still undecided, the defender has advantage instead.
 - A fight lasts at most 3 rounds. If still undecided, the monster stays put.
 
