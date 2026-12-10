@@ -33,7 +33,7 @@ Maps are selectable in the lobby. Map 1 ships first, and there will be more than
 
 **Raider start.** One main-island hex has no yield and is where the land raider starts.
 
-**Starting positions.** Each player places 2 starting settlements on lowlands or highlands of the main island. Peaks and the other islands must be expanded into.
+**Starting positions.** Each player starts with 2 settlements, 2 roads and 1 settler unit. The settlements go on lowlands or highlands of the main island, each with a road beside it. Peaks and the other islands must be expanded into.
 
 **Number tokens.** Every yielding hex has a dice number from 2 to 12, never 7. The mix follows the original game's flat spread, scaled to each board: for example 5 each of 2 and 12 and 11 or 12 each of 3 to 11 on the 6 to 8 player board (102 tokens). 6 and 8 are printed red. The generator balances every board: no two red tokens touch, no number touches itself, each resource gets nearly the same total chance of being rolled, no corner adds up to more than 12 out of 36, and no corner touches three hexes of one resource.
 
