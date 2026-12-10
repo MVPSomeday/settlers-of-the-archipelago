@@ -81,7 +81,7 @@ A turn has four phases. Phases 1 to 3 belong to the active player; trading offer
 | Settlement | 1 Lumber, 1 Clay, 1 Sheep, 1 Wheat | 2 | 1 VP |
 | Knight | 1 Iron, 1 Wheat, 1 Sheep | 1 | Trained at a city or fortress |
 | River bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses one river border between two land hexes |
-| Sea bridge | 2 Lumber, 2 Stone, 1 Iron | 2 (not yet confirmed) | Crosses the 1-hex sea channel to the near island / island B |
+| Sea bridge | 2 Lumber, 2 Stone, 1 Iron | 2 | Crosses the 1-hex sea channel to the near island / island B |
 | City (upgrade) | 3 Stone, 2 Wheat | 2 | 2 VP, double yield |
 | Fortress (upgrade) | 2 Stone, 2 Iron, 1 Clay | 3 | 3 VP, trains knights, blocks raider on its hexes |
 
@@ -131,7 +131,7 @@ Rivers and sea split the map into regions that you open up with bridges and boat
 **Rivers are hex borders.** A river runs along the shared edge between two land hexes, from high ground down to the coast, so it is a wall between neighbouring hexes. Every river edge sits between two land hexes (never on a coastline) and each river ends at the sea, so it always splits the island into banks. Map data stores each river as an ordered list of border edges (hex A, hex B, direction).
 
 - **Roads and buildings.** A road cannot be laid on a river edge. A road can only continue past a river through a bridge on that border.
-- **Road connection at a corner.** Two roads that meet at a corner are connected only if they touch a common land hex, or one of them is a bridge. So at a river mouth, roads on opposite banks do not connect until someone bridges. Walking round a river's spring is allowed, because rivers are obstacles, not full walls.
+- **Road connection at a corner.** Two roads that meet at a corner are connected only if they touch a common land hex, or one of them is a bridge. So at a river mouth, roads on opposite banks do not connect until someone bridges. The corner where a river starts (its spring) is blocked: nothing can be built on it, and a road cannot pass through it. A bridge on the river edge at the spring can cross it.
 - **Knights and raider.** A knight cannot step between two hexes separated by a river edge unless a bridge stands on that edge. Sea crossings need a boat or a sea bridge.
 - **Settlements** can sit on a river bank corner as normal.
 
