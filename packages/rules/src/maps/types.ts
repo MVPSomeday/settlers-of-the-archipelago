@@ -53,8 +53,6 @@ export interface MapDef {
   /** island id -> display name */
   islands: Record<string, string>;
   hexes: MapHex[];
-  /** example 1-hex bridge crossings over the sea channel */
-  seaBridgeSpots: { from: { q: number; r: number }; to: { q: number; r: number } }[];
   monsterCove: { q: number; r: number };
   /** harbours on sea hexes along the coasts */
   ports: MapPort[];

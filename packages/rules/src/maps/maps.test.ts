@@ -46,14 +46,6 @@ describe.each([
       expect(count("A")).toBeGreaterThanOrEqual(12);
       for (const s of ["s1", "s2", "s3", "s4"]) expect(count(s)).toBe(3);
     });
-    it("keeps each bridge spot across exactly one sea hex", () => {
-      const land = new Set(map.hexes.map(hexKey));
-      expect(map.seaBridgeSpots.length).toBeGreaterThan(1);
-      for (const b of map.seaBridgeSpots) {
-        const between = neighbors(b.from).filter((n) => neighbors(b.to).some((m) => hexKey(m) === hexKey(n)));
-        expect(between.some((h) => !land.has(hexKey(h)))).toBe(true);
-      }
-    });
     it("puts the monster cove on far island A", () => {
       expect(byKey.get(hexKey(map.monsterCove))?.island).toBe("A");
     });
