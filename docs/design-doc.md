@@ -15,28 +15,26 @@ Design goals:
 
 ## Board layout
 
-The map has one large main island, one near island joined to it by a 1-tile bridge, and two far islands reached only by boat. Proposed size is about 70 land hexes, roughly 3.5 times a standard 4-player board, with a ring of sea hexes around everything.
+Maps are selectable in the lobby. Map 1 ships first, and there will be more than one map by playtesting. Map 1 is for 6 to 10 players and has 125 land hexes. See [the board drawing](maps/map-1/board.svg); the data lives in `packages/rules/src/maps/`. Smaller maps for 4 and 5 players come later.
 
-| Area | Land hexes (approx.) | How you reach it | Character |
+| Area | Land hexes | How you reach it | Character |
 | --- | --- | --- | --- |
-| Main island | 50 | Starting area | 3 terrain levels, 2 to 3 rivers, most players start here |
-| Near island | 6 | Bridge over 1 sea tile from the main coast | Contested early, reached by the 1-tile bridge |
-| Far island A | 7 | Boat only | High-value tiles, pirate cove for the sea monster |
-| Far island B | 7 | Boat only | High-value tiles, safe from the land raider |
+| Main island | 72 | Starting area | 3 height levels scattered across the island (11 peak, 21 highland, 40 lowland hexes), 4 rivers, the raider start tile |
+| Near island and island B | 24 | Bridge across a 1-hex channel, possible at any point along it | One curved island 2 hexes wide that hugs the east and south-east of the main island, with highland patches |
+| Far island A | 17 | Boat only | Highland patches, the sea monster's cove |
+| Small islands (4) | 12 | Boat only | 3 hexes each, some with highland |
 
-**Main island levels.** The island rises in rings like a layered cake:
+**Heights.** Terrain levels are scattered across the main island like real terrain: several peak areas, highland ridges and low valleys, not neat rings. Level 1 is lowland, level 2 highland, level 3 peak. The other islands have lowland with some highland patches. Every level can hold any resource.
 
-1. **Lowlands (level 1)**, the outer ring: a mix of every terrain. Easy to build on.
-2. **Highlands (level 2)**, the middle ring: a mix of every terrain. Roads uphill cost extra.
-3. **Peaks (level 3)**, the centre: a mix of every terrain. Hardest to reach, best yields.
+**Rivers** start on high ground and run along hex edges downhill to the sea, splitting the main island into regions. Crossing a river needs a bridge (see Rivers, bridges and boats).
 
-**Rivers** start in the peaks and run downhill to the sea between hexes, splitting the island into 3 or 4 regions. Crossing a river needs a bridge (see Rivers, bridges and boats).
+**Channel.** The near island and island B are one curved island separated from the main island by a single hex of water along its whole length, so a bridge can be built at many points. Boats are only needed for far island A and the small islands.
 
-**Starting positions.** With 4 to 10 players, each player places 2 starting settlements on the lowlands or highlands only. The peaks and other islands must be expanded into.
+**Raider start.** One main-island hex has no yield and is where the land raider starts.
 
-The board should be generated from a fixed template with shuffled tiles and number tokens, so every game differs while islands, levels and rivers stay in their designed places.
+**Starting positions.** Each player places 2 starting settlements on lowlands or highlands of the main island. Peaks and the other islands must be expanded into.
 
-**Fewer players.** The main island scales down with the player count and the freed land becomes many small islands, so boats matter in every game. Proposed: 4 to 6 players get a smaller main island, the near island and 6 to 8 small islands; 7 to 10 players get the full map with the two far islands plus 4 small islands. The sea monster's cove sits on a small island in smaller games.
+Boards are generated from a template with shuffled resource tiles, so every game differs while islands, levels and rivers stay in their designed places. Map 1 is the fixed example layout.
 
 ## Resources and terrain levels
 
