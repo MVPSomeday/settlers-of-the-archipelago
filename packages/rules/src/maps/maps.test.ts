@@ -4,17 +4,28 @@ import { hexKey, neighbors } from "../hex.js";
 
 const EDGE_DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 
-describe("Map 1", () => {
-  const map = getMap("map-1")!;
+describe("map registry", () => {
+  it("offers Map 1 in a size for every player count from 6 to 10 and nothing outside that", () => {
+    for (const n of [6, 7, 8]) expect(mapsForPlayerCount(n).map((m) => m.id)).toEqual(["map-1-6-8"]);
+    for (const n of [9, 10]) expect(mapsForPlayerCount(n).map((m) => m.id)).toEqual(["map-1-9-10"]);
+    for (const n of [3, 4, 5, 11]) expect(mapsForPlayerCount(n)).toHaveLength(0);
+    expect(MAPS.map((m) => m.family)).toEqual(["map-1", "map-1"]);
+  });
+  it("makes the 9 to 10 player main island about a third larger than the 6 to 8 one", () => {
+    const main = (id: string) => getMap(id)!.hexes.filter((h) => h.island === "main").length;
+    expect(main("map-1-6-8")).toBeLessThanOrEqual(50);
+    expect(main("map-1-9-10")).toBeGreaterThanOrEqual(main("map-1-6-8") * 1.3);
+  });
+});
+
+describe.each([
+  { id: "map-1-6-8", mainMax: 50, mainPorts: 10 },
+  { id: "map-1-9-10", mainMax: 80, mainPorts: 14 },
+])("$id", ({ id, mainMax, mainPorts }) => {
+  const map = getMap(id)!;
   const yielding = map.hexes.filter((h) => h.resource !== null);
   const byKey = new Map(map.hexes.map((h) => [hexKey(h), h]));
   const count = (island: string) => map.hexes.filter((h) => h.island === island).length;
-
-  it("is registered for 6 to 10 players", () => {
-    expect(MAPS.length).toBeGreaterThanOrEqual(1);
-    expect(mapsForPlayerCount(8).map((m) => m.id)).toContain("map-1");
-    expect(mapsForPlayerCount(4)).toHaveLength(0);
-  });
 
   describe("layout", () => {
     it("has unique land hexes matching landHexes and one barren raider start on the main island", () => {
@@ -25,9 +36,9 @@ describe("Map 1", () => {
       expect(barren[0].raiderStart).toBe(true);
       expect(barren[0].island).toBe("main");
     });
-    it("has a compact main island, at least 30% smaller than the first 72-hex draft, with all three levels", () => {
+    it("has a main island within its size limit and all three levels", () => {
       const main = map.hexes.filter((h) => h.island === "main");
-      expect(main.length).toBeLessThanOrEqual(50);
+      expect(main.length).toBeLessThanOrEqual(mainMax);
       expect(new Set(main.map((h) => h.level))).toEqual(new Set([1, 2, 3]));
     });
     it("has the planned islands", () => {
@@ -85,7 +96,7 @@ describe("Map 1", () => {
   describe("harbours", () => {
     const portsOn = (island: string) => map.ports.filter((p) => p.island === island);
     it("has the planned number per island", () => {
-      expect(portsOn("main")).toHaveLength(10);
+      expect(portsOn("main")).toHaveLength(mainPorts);
       expect(portsOn("E")).toHaveLength(8);
       expect(portsOn("A")).toHaveLength(8);
       for (const s of ["s1", "s2", "s3", "s4"]) expect(portsOn(s)).toHaveLength(3);

@@ -31,6 +31,8 @@ export interface MapPort {
 
 export interface MapDef {
   id: string;
+  /** maps of one design in several sizes share a family, e.g. "map-1" */
+  family: string;
   name: string;
   players: { min: number; max: number };
   landHexes: number;

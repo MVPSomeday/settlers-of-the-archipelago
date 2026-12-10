@@ -226,21 +226,25 @@ function crescent(a0,a1,inner=7,outer=8,trim=3){const out=[];for(let q=-12;q<=12
 const tri=(q,r)=>[[q,r],[q+1,r],[q,r+1]];
 const aC=[-4,-7];
 const aHexes=disk(aC[0],aC[1],2,[[aC[0]-2,aC[1]+2],[aC[0]+2,aC[1]-2]]);
-const A1=+process.argv[4]||80;
-const full={ seed:31, mainR:3, ring4:13, ring5:0, blobR:4.2, satellites:4, valleys:2, peakShare:0.14, highShare:0.30, rivers:4, riverSpacing:100,
-  ports:{main:{n:10,res:["sheep","wheat","clay","stone"]},E:{n:8,res:["lumber","iron","clay","stone"]},A:{n:8,res:["sheep","wheat","lumber","iron"]},
-    s1:{n:3,res:["sheep","clay"]},s2:{n:3,res:["wheat"]},s3:{n:3,res:["stone","lumber"]},s4:{n:3,res:["iron"]}},
-  hug:{a0:+process.argv[3]||-22,a1:A1,width:2,bridges:4},
-  islands:[
-    {id:"A",hexes:aHexes},
-    {id:"s1",hexes:tri(-9,3)},{id:"s2",hexes:tri(2,-9)},{id:"s3",hexes:tri(7,-7)},{id:"s4",hexes:tri(-8,8)},
-  ],
-  cove:aC, view:[-470,-360,940,740],
+const SMALL_PORTS={s1:{n:3,res:["sheep","clay"]},s2:{n:3,res:["wheat"]},s3:{n:3,res:["stone","lumber"]},s4:{n:3,res:["iron"]}};
+const ISLANDS=[{id:"A",hexes:aHexes},{id:"s1",hexes:tri(-9,3)},{id:"s2",hexes:tri(2,-9)},{id:"s3",hexes:tri(7,-7)},{id:"s4",hexes:tri(-8,8)}];
+const base={ seed:31, mainR:3, blobR:4.2, satellites:4, valleys:2, peakShare:0.14, highShare:0.30, rivers:4, riverSpacing:100,
+  islands:ISLANDS, cove:aC, view:[-470,-360,940,740],
   labels:[{q:1,r:-8,text:["Far island A","(monster cove)"],size:12},{q:-9,r:6,text:["Small island"],size:11},{q:4,r:-10,text:["Small island"],size:11},{q:9,r:-8,text:["Small island"],size:11},{q:-8,r:11,text:["Small island"],size:11}]};
-const a=render(full,"Example board for 6 to 10 players");
-writeFileSync(`${OUT}/board-6-10-players.svg`,a.svg);
+const VARIANTS=[
+  {slug:"6-8",name:"Map 1: Archipelago (6 to 8 players)",players:{min:6,max:8},cfg:{...base,ring4:13,ring5:0,hug:{a0:-22,a1:80,width:2,bridges:4},
+    ports:{main:{n:10,res:["sheep","wheat","clay","stone"]},E:{n:8,res:["lumber","iron","clay","stone"]},A:{n:8,res:["sheep","wheat","lumber","iron"]},...SMALL_PORTS}}},
+  {slug:"9-10",name:"Map 1: Archipelago (9 to 10 players)",players:{min:9,max:10},cfg:{...base,ring4:24,ring5:11,hug:{a0:-22,a1:74,width:2,bridges:4},
+    ports:{main:{n:14,res:["sheep","wheat","clay","stone"]},E:{n:8,res:["lumber","iron","clay","stone"]},A:{n:8,res:["sheep","wheat","lumber","iron"]},...SMALL_PORTS}}},
+];
 const ISL_NAMES={main:'Main island',E:'Near island and island B',A:'Far island A',s1:'Small island 1',s2:'Small island 2',s3:'Small island 3',s4:'Small island 4'};
-const mapDef={id:'map-1',name:'Map 1: Archipelago',players:{min:6,max:10},landHexes:a.data.hexes.length,coordinates:'axial (q, r), pointy-top hexes',levels:'1 lowland, 2 highland, 3 peak',islands:ISL_NAMES,...a.data};
-writeFileSync(`${OUT}/map-1.json`,JSON.stringify(mapDef));
-writeFileSync(`${OUT}/stats.json`,JSON.stringify(a.stats,null,1));
-console.log(JSON.stringify(a.stats));
+const all={};
+for(const v of VARIANTS){
+  const a=render(v.cfg,`Example board for ${v.players.min} to ${v.players.max} players`);
+  writeFileSync(`${OUT}/board-${v.slug}-players.svg`,a.svg);
+  const mapDef={id:`map-1-${v.slug}`,family:'map-1',name:v.name,players:v.players,landHexes:a.data.hexes.length,coordinates:'axial (q, r), pointy-top hexes',levels:'1 lowland, 2 highland, 3 peak',islands:ISL_NAMES,...a.data};
+  writeFileSync(`${OUT}/map-1-${v.slug}.json`,JSON.stringify(mapDef));
+  writeFileSync(`${OUT}/stats-${v.slug}.json`,JSON.stringify(a.stats,null,1));
+  all[v.slug]=a.stats;
+}
+console.log(JSON.stringify(all));
