@@ -1,0 +1,195 @@
+# Settlers of the Archipelago design doc
+
+2026-12-10 · Benjamin
+
+## Overview
+
+Settlers of the Archipelago is an original hex-tile trading and building game for 4 to 10 players, each on their own PC in a web browser. It keeps the familiar core loop (roll dice, collect resources, trade, build toward victory points) and adds height, water, armies and slow construction to make a larger, more tactical map.
+
+Design goals:
+
+- **4 to 10 players** in one game, playable online with no install. Target session length 90 to 150 minutes.
+- **Less downtime.** With 10 players, waiting is the biggest risk, so trading, planning and knight moves can happen off-turn (see Turn structure).
+- **Original identity.** Our own name, art, card text and rules. No assets or text from the published board game.
+- **Win condition (proposed):** first to 14 victory points (to be revisited after playtests).
+
+## Board layout
+
+The map has one large main island, one near island joined to it by a 1-tile bridge, and two far islands reached only by boat. Proposed size is about 70 land hexes, roughly 3.5 times a standard 4-player board, with a ring of sea hexes around everything.
+
+| Area | Land hexes (approx.) | How you reach it | Character |
+| --- | --- | --- | --- |
+| Main island | 50 | Starting area | 3 terrain levels, 2 to 3 rivers, most players start here |
+| Near island | 6 | Bridge over 1 sea tile from the main coast | Contested early, reached by the 1-tile bridge |
+| Far island A | 7 | Boat only | High-value tiles, pirate cove for the sea monster |
+| Far island B | 7 | Boat only | High-value tiles, safe from the land raider |
+
+**Main island levels.** The island rises in rings like a layered cake:
+
+1. **Lowlands (level 1)**, the outer ring: a mix of every terrain. Easy to build on.
+2. **Highlands (level 2)**, the middle ring: a mix of every terrain. Roads uphill cost extra.
+3. **Peaks (level 3)**, the centre: a mix of every terrain. Hardest to reach, best yields.
+
+**Rivers** start in the peaks and run downhill to the sea between hexes, splitting the island into 3 or 4 regions. Crossing a river needs a bridge (see Rivers, bridges and boats).
+
+**Starting positions.** With 4 to 10 players, each player places 2 starting settlements on the lowlands or highlands only. The peaks and other islands must be expanded into.
+
+The board should be generated from a fixed template with shuffled tiles and number tokens, so every game differs while islands, levels and rivers stay in their designed places.
+
+**Fewer players.** The main island scales down with the player count and the freed land becomes many small islands, so boats matter in every game. Proposed: 4 to 6 players get a smaller main island, the near island and 6 to 8 small islands; 7 to 10 players get the full map with the two far islands plus 4 small islands. The sea monster's cove sits on a small island in smaller games.
+
+## Resources and terrain levels
+
+There are six resources: Sheep, Wheat, Clay, Stone, Lumber and **Iron**. Iron is the new one. Nothing is rare: every resource appears on every terrain level and on every island, in equal shares. Iron is required for knights, bridges, boats and fortresses, so everyone needs it, and the fight is over who holds the hexes that roll it.
+
+| Resource | Terrain | Where it appears | Main uses |
+| --- | --- | --- | --- |
+| Sheep | Pasture | All levels, all islands | Settlements, knights, action cards |
+| Wheat | Fields | All levels, all islands | Settlements, cities, knights, knight upkeep, action cards |
+| Clay | Hills | All levels, all islands | Roads, settlements, bridges, fortresses |
+| Stone | Mountains | All levels, all islands | Cities, fortresses, action cards |
+| Iron (new) | Mine | All levels, all islands | Knights, bridges, boats, fortresses |
+| Lumber | Forest | All levels, all islands | Roads, boats, bridges |
+
+Tiles are dealt so each resource appears about equally on each level and island. Dice numbers are spread so no single hex group controls all the Iron.
+
+**How levels change play:**
+
+- **Building uphill.** A road that climbs a level costs 1 extra Clay and takes 1 extra build turn.
+- **Better yields up high.** A settlement on level 3 collects 1 extra resource when its hex rolls a 6 or 8.
+- **Defence bonus.** Knights on a higher level than an attacker get +1 strength.
+- **Line of sight (optional).** Buildings on level 3 can see and block the land raider on adjacent hexes.
+
+## Turn structure and multi-turn building
+
+A turn has four phases. Phases 1 to 3 belong to the active player; trading offers and knight orders can be prepared by everyone at any time to cut waiting.
+
+1. **Roll.** Two dice; every player with a building on a matching hex collects. A 7 triggers the land raider (see below).
+2. **Trade.** With other players, the bank (4:1) or harbours (3:1 or 2:1).
+3. **Build and act.** Start construction projects, move knights, play one action card, launch boats.
+4. **Progress.** Every construction project you own advances by 1. Finished ones go live immediately.
+
+**Construction times.** You pay the full cost up front. The piece goes on the board as a scaffold and produces nothing until done. Scaffolds can be raided, so knights matter.
+
+| Build | Cost | Turns to finish | Notes |
+| --- | --- | --- | --- |
+| Road | 1 Lumber, 1 Clay | 1 | +1 turn and +1 Clay per level climbed |
+| Boat | 1 Lumber, 1 Sheep, 1 Iron | 1 | Carries 1 settler or 2 knights |
+| Settlement | 1 Lumber, 1 Clay, 1 Sheep, 1 Wheat | 2 | 1 VP |
+| Knight | 1 Iron, 1 Wheat, 1 Sheep | 1 | Trained at a city or fortress |
+| Bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses a river or the 1-tile gap to the near island |
+| City (upgrade) | 3 Stone, 2 Wheat | 2 | 2 VP, double yield |
+| Fortress (upgrade) | 2 Stone, 2 Iron, 1 Clay | 3 | 3 VP, trains knights, blocks raider on its hexes |
+
+A player can have at most 2 projects in progress at once (proposed), so long builds are a real choice. One-turn builds still finish at the end of the same turn, so roads feel as quick as today.
+
+**Out-of-turn trading.** Any player can post a trade offer at any time through an in-game Offer panel, so there is no shouting across voice chat. An offer names what you give, what you want and optionally who may accept. Everyone sees offers in one shared list; the first to accept wins it, and the offerer can cancel until then. Players can trade any resource or action card. **Not tradeable:** knights and any card that gives victory points (Landmark, largest army).
+
+**Turn timer.** Each turn has 2 minutes. The clock shows 90 seconds. When it runs out, a hidden extra 30 seconds is revealed and counts down in a different colour. If that also runs out, the turn ends automatically and any unfinished build choice is cancelled.
+
+## Knights, the land raider and the sea monster
+
+Knights become physical pieces on the map, the robber becomes a land raider that knights can fight, and a sea monster threatens boats and coasts.
+
+**Knights**
+
+- A knight is a piece placed on a hex (not a card). It defends every building of yours touching that hex.
+- Strength 1 each, +1 on higher ground, +1 next to your fortress. Max 2 of your knights per hex.
+- A knight moves up to 2 hexes per turn along your roads, or 1 hex off-road. Crossing a river needs a bridge; crossing sea needs a boat.
+- **Upkeep:** at the start of your turn, pay 1 Wheat per 3 knights or one knight goes home.
+- **Combat:** knights never fight other players. A knight can attack the land raider or the sea monster when next to it (see the combat dice below). Rival scaffolds can only be destroyed with the Sabotage action card.
+- **Largest army:** the player with the most knights on the board holds a 2 VP bonus card.
+
+**Land raider (replaces the robber)**
+
+- On a 7, the roller moves either the land raider to any land hex or the sea monster to any sea hex (see below). That hex stops producing and the roller steals 1 card from a player there.
+- **Knights block it:** the raider cannot enter a hex holding 2 or more knights, and buildings guarded by any knight cannot be stolen from.
+- Players with more than 9 cards discard half on a 7 (higher than the usual limit because of 6 resources).
+
+**Sea monster (new)**
+
+- Starts in its cove on far island A.
+- **Movement:** moves like the raider. On a 7 the roller moves either the raider or the sea monster, and may place the sea monster on any sea hex.
+- **Blocking:** every hex adjacent to the sea monster, land hexes included, produces nothing, exactly like the raider's hex. The roller may steal 1 card from a player with a building on a blocked hex.
+- **Boats:** a boat that is in the monster's hex is sunk (cargo lost). Harbours next to it stop trading.
+- It can be pushed back to its cove by a Harpoon action card or by knights on a boat that win the combat below.
+
+**Combat dice (Risk-style)**
+
+- The attacker rolls 1 to 3 dice (1 per knight, plus 1 for height or fortress bonus, max 3). The defender rolls 1 or 2. Compare highest to highest, then second to second. The higher die wins that pairing; ties go to the defender. Each lost pairing removes one knight.
+- **Knights versus the raider or sea monster:** the monster is sneaky. In round 1 it has advantage (rolls each die twice and keeps the higher). In round 2, and round 3 if the fight is still undecided, the defender has advantage instead.
+- A fight lasts at most 3 rounds. If still undecided, the monster stays put.
+
+## Rivers, bridges and boats
+
+Rivers and sea split the map into regions that you open up with bridges and boats.
+
+**Rivers** run along hex edges. A road may not cross a river edge without a bridge on it. Settlements next to a river get a free 1 Wheat whenever that river's source hex rolls (optional fertility bonus).
+
+**Bridges** are built on a river edge or across the 1-tile sea gap between the main island and the near island. Bridges cannot be built anywhere else.
+
+- Anyone may use any bridge for knight movement, but only the owner (or an ally they allow) can extend roads from it.
+- The owner earns 1 VP for the first bridge to the near island.
+- A bridge can be destroyed by the Sabotage action card unless a knight stands at one end.
+
+**Boats** are pieces that start at a coastal settlement or harbour.
+
+- A boat moves up to 3 sea hexes per turn and carries 1 settler (to found a settlement on a new coast) or 2 knights.
+- A settler that lands builds a settlement there on the normal 2-turn timer.
+- Boats are the only way to reach far islands A and B. The sea monster can sink them.
+
+## Action cards
+
+Action cards replace the old development cards. A card costs 1 Stone, 1 Sheep and 1 Wheat, you may play 1 per turn, and not on the turn you bought it. Proposed starting deck of 50 cards:
+
+| Card | Copies | Effect |
+| --- | --- | --- |
+| Rally | 8 | Place 1 free knight at your city or fortress (still pays upkeep) |
+| Forced March | 5 | Move all your knights up to 2 extra hexes this turn |
+| Master Builders | 5 | Advance one of your projects by 2 turns |
+| Harpoon | 3 | Move the sea monster up to 5 sea hexes, or drive it back to its cove |
+| Lure the Beast | 3 | Move the sea monster up to 3 sea hexes toward a rival boat or coast |
+| Sabotage | 3 | Destroy an unguarded bridge or a rival scaffold |
+| Bandit Tip-off | 4 | Move the land raider now, without stealing |
+| Monopoly Market | 3 | Name a resource; each player gives you 1 of it |
+| Bountiful Harvest | 4 | Take any 2 resources from the bank |
+| Surveyor | 4 | Build 2 roads for free, ignoring level costs (still takes build turns) |
+| Tidewind | 3 | All your boats move 3 extra hexes this turn |
+| Landmark | 5 | 1 hidden VP, revealed when you win |
+
+Counts are a first guess and will be tuned in playtests.
+
+## Tech stack and architecture
+
+Recommended: TypeScript everywhere, a React + PixiJS browser client, and a small Node.js server running [Colyseus](https://colyseus.io/framework) for realtime game rooms. The server owns the game state and checks every move, so nobody can cheat by editing the browser.
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Language | TypeScript | One language for client, server and shared rules; easy for a friend to join |
+| Shared rules | `packages/rules`, pure functions | Same code validates moves on the server and previews them in the browser; easy to unit test |
+| Realtime server | Node.js + Colyseus | Rooms, lobbies, state sync and reconnects built in; actively maintained ([npm](https://npmjs.com/package/colyseus)) |
+| Board rendering | PixiJS (WebGL canvas) | Smooth hex map with 70+ tiles, zoom and pan, layered heights |
+| UI around the board | React + Vite | Hands, trade dialogs, chat, lobby |
+| Persistence | SQLite to start | Save and resume games across nights; swap to Postgres if needed |
+| Hosting | One small cloud VM or container (Fly.io, Render or Railway) | 10 players need very little; about $5 to $15 a month, or free tiers for testing |
+| Tests | Vitest | Rules engine tested headless, including bot-vs-bot games |
+
+**How a move flows:** a player clicks in the browser, the client sends an intent (for example "build road on edge 42"), the server runs it through the shared rules, updates the room state, and Colyseus pushes the change to all 10 browsers within about 100 ms.
+
+**Alternative:** [boardgame.io](https://github.com/boardgameio/boardgame.io) is built for turn-based board games but has seen little release activity lately, so Colyseus is the safer long-term pick.
+
+**Proposed repo layout:** a monorepo with `apps/client`, `apps/server`, `packages/rules` and `docs/` (this design doc).
+
+## Open questions for Benjamin
+
+Settled: 4 to 10 players, 14 VP, current build times, Lumber stays as the sixth resource, the roller chooses the raider or sea monster on a 7, combat is only knights against the raider or sea monster, the sea monster sinks boats in its hex, the map shrinks for fewer players, and the 2-minute timer. Still open:
+
+- [ ] **Small islands:** how many and how big at each player count? The proposal above is a starting point to tune in playtests.
+- [ ] **Friend access:** invite `evanhinetech` to the repo (needs doing by you, see Next steps).
+
+## Next steps
+
+1. Benjamin answers the remaining questions above.
+2. The PC is connected and this design doc is saved in the project folder on Benjamin's computer.
+3. The private repo `MVPSomeday/settlers-of-the-archipelago` exists and is empty. Invite `evanhinetech` under Settings > Collaborators on GitHub. Next, scaffold the monorepo (client, server, rules, docs) once Benjamin says go.
+4. First playable milestone: a 4 to 10 player lobby, the generated board, rolling, building, out-of-turn trades and the turn timer, before layering in knights and the sea monster.

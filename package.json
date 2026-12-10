@@ -1,0 +1,13 @@
+{
+  "name": "settlers-of-the-archipelago",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build -w @archipelago/rules && npm run build -w @archipelago/server && npm run build -w @archipelago/client",
+    "test": "npm run test -w @archipelago/rules",
+    "dev:server": "npm run dev -w @archipelago/server",
+    "dev:client": "npm run dev -w @archipelago/client"
+  },
+  "engines": { "node": ">=20" }
+}
