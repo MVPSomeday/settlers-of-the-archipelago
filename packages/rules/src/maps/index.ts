@@ -1,7 +1,7 @@
 import { MAP_1 } from "./map1.js";
 import type { MapDef } from "./types.js";
 
-export type { MapDef, MapHex, Level } from "./types.js";
+export type { MapDef, MapHex, MapPort, Level } from "./types.js";
 
 /** All selectable maps. Add new maps here; the lobby lists them by id and name. */
 export const MAPS: readonly MapDef[] = [MAP_1];

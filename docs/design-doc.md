@@ -15,11 +15,11 @@ Design goals:
 
 ## Board layout
 
-Maps are selectable in the lobby. Map 1 ships first, and there will be more than one map by playtesting. Map 1 is for 6 to 10 players and has 125 land hexes. See [the board drawing](maps/map-1/board.svg); the data lives in `packages/rules/src/maps/`. Smaller maps for 4 and 5 players come later.
+Maps are selectable in the lobby. Map 1 ships first, and there will be more than one map by playtesting. Map 1 is for 6 to 10 players and has 103 land hexes. See [the board drawing](maps/map-1/board.svg); the data lives in `packages/rules/src/maps/`. Smaller maps for 4 and 5 players come later.
 
 | Area | Land hexes | How you reach it | Character |
 | --- | --- | --- | --- |
-| Main island | 72 | Starting area | 3 height levels scattered across the island (11 peak, 21 highland, 40 lowland hexes), 4 rivers, the raider start tile |
+| Main island | 50 | Starting area | Compact and cramped. 3 height levels scattered across the island (7 peak, 15 highland, 28 lowland hexes), rivers, the raider start tile |
 | Near island and island B | 24 | Bridge across a 1-hex channel, possible at any point along it | One curved island 2 hexes wide that hugs the east and south-east of the main island, with highland patches |
 | Far island A | 17 | Boat only | Highland patches, the sea monster's cove |
 | Small islands (4) | 12 | Boat only | 3 hexes each, some with highland |
@@ -34,7 +34,9 @@ Maps are selectable in the lobby. Map 1 ships first, and there will be more than
 
 **Starting positions.** Each player places 2 starting settlements on lowlands or highlands of the main island. Peaks and the other islands must be expanded into.
 
-**Number tokens.** Every yielding hex has a dice number from 2 to 12, never 7. The mix follows the original game's flat spread, scaled to the map: 14 tokens each of 3, 4, 5, 6, 8, 9, 10 and 11, and 6 each of 2 and 12 (124 tokens for 124 yielding hexes). 6 and 8 are printed red. The generator balances every board: no two red tokens touch, no number touches itself, each resource gets nearly the same total chance of being rolled, no corner adds up to more than 12 out of 36, and no corner touches three hexes of one resource.
+**Number tokens.** Every yielding hex has a dice number from 2 to 12, never 7. The mix follows the original game's flat spread, scaled to the map: 11 or 12 tokens each of 3 to 11 and 5 each of 2 and 12 (102 tokens for 102 yielding hexes). 6 and 8 are printed red. The generator balances every board: no two red tokens touch, no number touches itself, each resource gets nearly the same total chance of being rolled, no corner adds up to more than 12 out of 36, and no corner touches three hexes of one resource.
+
+**Harbours.** Harbours sit on sea hexes along the coast, like in the base game, and each touches two coast corners. A settlement on one of those corners trades at 3:1 (any resource) or 2:1 (one named resource). Map 1 has 38: 10 on the main island, 8 on the near island and island B, 8 on far island A, and 3 on each small island. 20 are 3:1 and 18 are 2:1, three for each of the six resources. Harbours never sit in the 1-hex channel between the main island and the near island, so bridges stay free.
 
 Boards are generated from a template with shuffled resource tiles, so every game differs while islands, levels and rivers stay in their designed places. Map 1 is the fixed example layout.
 

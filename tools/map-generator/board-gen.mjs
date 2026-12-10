@@ -27,7 +27,7 @@ function build(cfg){
   const nbrs=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
   const ok5=r5.map((h,i)=>({h,i})).filter(x=>x.i!==i5&&nbrs.some(d=>land.has(K(x.h[0]+d[0],x.h[1]+d[1]))));
   for(let i=ok5.length-1;i>0;i--){const j=Math.floor(rand0()*(i+1));[ok5[i],ok5[j]]=[ok5[j],ok5[i]];}
-  add(r5[i5][0],r5[i5][1],1,"main");ok5.slice(0,cfg.ring5-1).forEach(x=>add(x.h[0],x.h[1],1,"main"));
+  if(cfg.ring5>0){add(r5[i5][0],r5[i5][1],1,"main");ok5.slice(0,cfg.ring5-1).forEach(x=>add(x.h[0],x.h[1],1,"main"));}
   // a few bays: drop some isolated-ish ring-R hexes later if they would not cut the coast hex
   // elevation = gaussian blobs + noise
   const blobs=[{x:0,y:0,a:1,w:2.6}];
@@ -71,7 +71,10 @@ function build(cfg){
   // ---- number tokens (balanced by simulated annealing) ----
   const PIPS={2:1,3:2,4:3,5:4,6:5,8:5,9:4,10:3,11:2,12:1};
   const HL=[...land.values()].filter(h=>!h.raider);
-  let tokens=[];for(const [n,c] of Object.entries(cfg.numbers))for(let i=0;i<c;i++)tokens.push(+n);
+  const mixFor=(n)=>{const W={2:1,3:2,4:2,5:2,6:2,8:2,9:2,10:2,11:2,12:1};const out={};let used=0;for(const k in W){out[k]=Math.floor(n*W[k]/18);used+=out[k];}
+    const order=[3,11,4,10,5,9,2,12,6,8];let i=0;while(used<n){out[order[i%order.length]]++;used++;i++;}return out;};
+  const numbersMix=cfg.numbers||mixFor(HL.length);
+  let tokens=[];for(const [n,c] of Object.entries(numbersMix))for(let i=0;i<c;i++)tokens.push(+n);
   if(tokens.length!==HL.length)throw new Error(`token count ${tokens.length} != yielding hexes ${HL.length}`);
   const rn=rng(cfg.seed+7);
   for(let i=tokens.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[tokens[i],tokens[j]]=[tokens[j],tokens[i]];}
@@ -93,8 +96,8 @@ function build(cfg){
     for(const l of verts){let sm=0;for(const i of l)sm+=PIPS[HL[i].num];if(sm>vmax)vmax=sm;if(sm>12)vpen+=(sm-12)*(sm-12);if(l.length===3&&HL[l[0]].res===HL[l[1]].res&&HL[l[1]].res===HL[l[2]].res)clump++;}
     return {hot,same,sameRes,rp,rpm,sec,vpen,clump,vmax};
   };
-  const costOf=m=>1000*m.hot+300*m.same+4*m.sameRes+30*varOf(m.rp)+60*varOf(m.rpm)+25*m.vpen+40*m.clump+4*varOf(m.sec);
-  let cur=costOf(measure());const iters=cfg.annealIters||80000;
+  const costOf=m=>1000*m.hot+300*m.same+4*m.sameRes+30*varOf(m.rp)+60*varOf(m.rpm)+120*m.vpen+40*m.clump+4*varOf(m.sec);
+  let cur=costOf(measure());const iters=cfg.annealIters||160000;
   for(let it=0;it<iters;it++){
     const T=40*Math.pow(0.01/40*40,it/iters)+0.3;const a=Math.floor(rn()*HL.length),b=Math.floor(rn()*HL.length);if(a===b)continue;
     const resMove=rn()<0.3;
@@ -104,7 +107,33 @@ function build(cfg){
     if(c<=cur||rn()<Math.exp((cur-c)/T))cur=c;else{if(resMove)[HL[a].res,HL[b].res]=[HL[b].res,HL[a].res];else[HL[a].num,HL[b].num]=[HL[b].num,HL[a].num];}
   }
   const finalM=measure();finalM.cost=cur;
-  var NUMSTATS=finalM;
+  var NUMSTATS=finalM;NUMSTATS.mix=numbersMix;
+  // ---- harbours (ports) ----
+  const EDGE_DIRS=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+  const bridgeSea=new Set(bridgesGap.map(g=>K((g.m[0]+g.h[0])/2,(g.m[1]+g.h[1])/2)));
+  const usedSea=new Set(),usedVert=new Set();const PORTS=[];
+  for(const [id,plan] of Object.entries(cfg.ports)){
+    const hs=[...land.values()].filter(h=>h.island===id);
+    let cx=0,cy=0;for(const h of hs){const [x,y]=px(h.q,h.r);cx+=x;cy+=y;}cx/=hs.length;cy/=hs.length;
+    const ref=id==="E"?[0,0]:[cx,cy];
+    const edges=[];
+    for(const h of hs){const c=corners(h.q,h.r);for(let i=0;i<6;i++){const d=EDGE_DIRS[i];const sq=h.q+d[0],sr=h.r+d[1];if(land.has(K(sq,sr)))continue;
+      const around=DIRS.map(e=>land.get(K(sq+e[0],sr+e[1]))).filter(Boolean);if(around.some(x=>x.island!==id))continue;
+      if(bridgeSea.has(K(sq,sr)))continue;
+      const a=c[i],b=c[(i+1)%6];const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      edges.push({land:[h.q,h.r],dir:i,sea:[sq,sr],va:vk(a),vb:vk(b),ang:Math.atan2(mid[1]-ref[1],mid[0]-ref[0])});}}
+    edges.sort((a,b)=>a.ang-b.ang);
+    const chosen=[];
+    for(let k=0;k<plan.n;k++){const target=Math.floor((k+0.5)*edges.length/plan.n);let got=null;
+      for(let off=0;off<edges.length&&!got;off++)for(const sgn of [1,-1]){const e=edges[((target+sgn*off)%edges.length+edges.length)%edges.length];
+        if(usedSea.has(K(...e.sea))||usedVert.has(e.va)||usedVert.has(e.vb))continue;got=e;break;}
+      if(!got)throw new Error(`could not place port ${k+1} of ${plan.n} on island ${id}`);
+      usedSea.add(K(...got.sea));usedVert.add(got.va);usedVert.add(got.vb);chosen.push(got);}
+    chosen.sort((a,b)=>a.ang-b.ang);
+    let si=0;
+    chosen.forEach((e,k)=>{const spec=Math.floor((k+1)*plan.res.length/plan.n)>Math.floor(k*plan.res.length/plan.n);
+      PORTS.push({island:id,land:e.land,dir:e.dir,sea:e.sea,va:e.va,vb:e.vb,ratio:spec?2:3,resource:spec?plan.res[si++]:null});});
+  }
   // vertex graph + elevation
   const vcount=new Map(),adj=new Map(),vel=new Map();
   for(const h of land.values()){const c=corners(h.q,h.r);for(let i=0;i<6;i++){const a=vk(c[i]),b=vk(c[(i+1)%6]);vcount.set(a,(vcount.get(a)||0)+1);vel.set(a,(vel.get(a)||0)+(h.elev??0));
@@ -125,11 +154,11 @@ function build(cfg){
     }
     rivers.push(path);
   }
-  return {land,rivers,bridgesGap,NUMSTATS};
+  return {land,rivers,bridgesGap,NUMSTATS,PORTS};
 }
 
 function render(cfg,title){
-  const {land,rivers,bridgesGap,NUMSTATS}=build(cfg);
+  const {land,rivers,bridgesGap,NUMSTATS,PORTS}=build(cfg);
   const W=cfg.view[2],H=cfg.view[3],X0=cfg.view[0],Y0=cfg.view[1];
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X0} ${Y0} ${W} ${H}" role="img" aria-label="${title}" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif">`;
   s+=`<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="#cfe6f3"/>`;
@@ -161,6 +190,11 @@ function render(cfg,title){
   // bridges across the 1-hex channel
   for(const g of bridgesGap){const [bx0,by0]=px(...g.m),[bx1,by1]=px(...g.h);
     s+=`<line x1="${bx0.toFixed(1)}" y1="${by0.toFixed(1)}" x2="${bx1.toFixed(1)}" y2="${by1.toFixed(1)}" stroke="#4a2f14" stroke-width="13" stroke-linecap="round"/><line x1="${bx0.toFixed(1)}" y1="${by0.toFixed(1)}" x2="${bx1.toFixed(1)}" y2="${by1.toFixed(1)}" stroke="#a9733a" stroke-width="9" stroke-linecap="round"/><line x1="${bx0.toFixed(1)}" y1="${by0.toFixed(1)}" x2="${bx1.toFixed(1)}" y2="${by1.toFixed(1)}" stroke="#4a2f14" stroke-width="9" stroke-dasharray="1.5 5"/>`;}
+  // harbours
+  for(const p of PORTS){const [x,y]=px(...p.sea);const A=p.va.split(",").map(Number),B=p.vb.split(",").map(Number);
+    s+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${A[0]}" y2="${A[1]}" stroke="#6b4a2b" stroke-width="2.4" stroke-linecap="round"/><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${B[0]}" y2="${B[1]}" stroke="#6b4a2b" stroke-width="2.4" stroke-linecap="round"/>`;
+    if(p.resource){const R=RES.find(r=>r[1].toLowerCase()===p.resource);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11.5" fill="${R[2]}" stroke="#2f4a5c" stroke-width="1.4"/><text x="${x.toFixed(1)}" y="${(y-0.5).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="middle" fill="${R[3]}">2:1</text><text x="${x.toFixed(1)}" y="${(y+8).toFixed(1)}" font-size="7" font-weight="700" text-anchor="middle" fill="${R[3]}">${R[0]}</text>`;}
+    else s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11.5" fill="#fff" stroke="#2f4a5c" stroke-width="1.4"/><text x="${x.toFixed(1)}" y="${(y+3.2).toFixed(1)}" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2f4a5c">3:1</text>`;}
   // boat routes
   const mainLand=[...land.values()].filter(h=>h.island==="main");
   for(const isl of cfg.islands){if(isl.id==="near"||isl.noBoat)continue;
@@ -181,8 +215,8 @@ function render(cfg,title){
   s+=`</svg>`;
   const counts={};const isl={};for(const h of land.values()){const k=h.island==="main"?`main-${h.level}`:"other";counts[k]=(counts[k]||0)+1;isl[h.island]=(isl[h.island]||0)+1;}
   const total=land.size, main=[1,2,3].reduce((a,l)=>a+(counts[`main-${l}`]||0),0);
-  const data={hexes:[...land.values()].map(h=>({q:h.q,r:h.r,level:h.level,island:h.island,resource:h.raider?null:RES[h.res][1].toLowerCase(),number:h.raider?null:h.num,raiderStart:!!h.raider})).sort((a,b)=>a.r-b.r||a.q-b.q),bridgeSpots:bridgesGap.map(g=>({from:{q:g.m[0],r:g.m[1]},to:{q:g.h[0],r:g.h[1]}})),monsterCove:{q:cfg.cove[0],r:cfg.cove[1]},rivers:rivers.map(p=>p.map(v=>v.split(',').map(Number))),riversNote:'polylines along hex edges in drawing units (hex size 21, pointy-top, x = 21*sqrt(3)*(q+r/2), y = 31.5*r)'};
-  return {svg:s,data,stats:{total,main,L1:counts["main-1"],L2:counts["main-2"],L3:counts["main-3"],rivers:rivers.length,bridges:bridgeMarks.length,gapBridges:bridgesGap.length,islands:isl,numbers:NUMSTATS,islandHighland:[...land.values()].filter(h=>h.island!=="main"&&h.level===2).length}};
+  const data={hexes:[...land.values()].map(h=>({q:h.q,r:h.r,level:h.level,island:h.island,resource:h.raider?null:RES[h.res][1].toLowerCase(),number:h.raider?null:h.num,raiderStart:!!h.raider})).sort((a,b)=>a.r-b.r||a.q-b.q),bridgeSpots:bridgesGap.map(g=>({from:{q:g.m[0],r:g.m[1]},to:{q:g.h[0],r:g.h[1]}})),monsterCove:{q:cfg.cove[0],r:cfg.cove[1]},ports:PORTS.map(p=>({island:p.island,land:{q:p.land[0],r:p.land[1]},sea:{q:p.sea[0],r:p.sea[1]},edge:p.dir,ratio:p.ratio,resource:p.resource})),rivers:rivers.map(p=>p.map(v=>v.split(',').map(Number))),riversNote:'polylines along hex edges in drawing units (hex size 21, pointy-top, x = 21*sqrt(3)*(q+r/2), y = 31.5*r)'};
+  return {svg:s,data,stats:{total,main,L1:counts["main-1"],L2:counts["main-2"],L3:counts["main-3"],rivers:rivers.length,bridges:bridgeMarks.length,gapBridges:bridgesGap.length,islands:isl,numbers:NUMSTATS,ports:PORTS.reduce((a,p)=>{a[p.island]=(a[p.island]||0)+1;return a;},{}),portTotals:{generic:PORTS.filter(p=>!p.resource).length,specific:PORTS.filter(p=>p.resource).length},islandHighland:[...land.values()].filter(h=>h.island!=="main"&&h.level===2).length}};
 }
 
 function disk(cq,cr,rad,drop=[]){const out=[];for(let q=cq-rad;q<=cq+rad;q++)for(let r=cr-rad;r<=cr+rad;r++){const dq=q-cq,dr=r-cr;if(Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr))<=rad&&!drop.some(x=>x[0]===q&&x[1]===r))out.push([q,r]);}return out;}
@@ -192,9 +226,11 @@ function crescent(a0,a1,inner=7,outer=8,trim=3){const out=[];for(let q=-12;q<=12
 const tri=(q,r)=>[[q,r],[q+1,r],[q,r+1]];
 const aC=[-4,-7];
 const aHexes=disk(aC[0],aC[1],2,[[aC[0]-2,aC[1]+2],[aC[0]+2,aC[1]-2]]);
-const A1=+process.argv[4]||74;
-const full={ seed:31, mainR:3, ring4:24, ring5:11, blobR:4.2, satellites:4, valleys:2, peakShare:0.14, highShare:0.30, rivers:4, riverSpacing:100,
-  numbers:{2:6,3:14,4:14,5:14,6:14,8:14,9:14,10:14,11:14,12:6}, hug:{a0:+process.argv[3]||-22,a1:A1,width:2,bridges:4},
+const A1=+process.argv[4]||80;
+const full={ seed:31, mainR:3, ring4:13, ring5:0, blobR:4.2, satellites:4, valleys:2, peakShare:0.14, highShare:0.30, rivers:4, riverSpacing:100,
+  ports:{main:{n:10,res:["sheep","wheat","clay","stone"]},E:{n:8,res:["lumber","iron","clay","stone"]},A:{n:8,res:["sheep","wheat","lumber","iron"]},
+    s1:{n:3,res:["sheep","clay"]},s2:{n:3,res:["wheat"]},s3:{n:3,res:["stone","lumber"]},s4:{n:3,res:["iron"]}},
+  hug:{a0:+process.argv[3]||-22,a1:A1,width:2,bridges:4},
   islands:[
     {id:"A",hexes:aHexes},
     {id:"s1",hexes:tri(-9,3)},{id:"s2",hexes:tri(2,-9)},{id:"s3",hexes:tri(7,-7)},{id:"s4",hexes:tri(-8,8)},

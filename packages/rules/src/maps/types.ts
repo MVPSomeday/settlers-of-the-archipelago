@@ -14,6 +14,21 @@ export interface MapHex {
   raiderStart: boolean;
 }
 
+export interface MapPort {
+  /** island whose coast the harbour serves */
+  island: string;
+  /** coast hex the harbour is attached to */
+  land: { q: number; r: number };
+  /** sea hex the harbour sits on */
+  sea: { q: number; r: number };
+  /** which edge of the land hex faces the harbour, 0 to 5 (see tools/map-generator) */
+  edge: number;
+  /** 2 for a 2:1 resource harbour, 3 for a 3:1 harbour */
+  ratio: 2 | 3;
+  /** resource traded at 2:1, null for 3:1 harbours */
+  resource: "sheep" | "wheat" | "clay" | "stone" | "lumber" | "iron" | null;
+}
+
 export interface MapDef {
   id: string;
   name: string;
@@ -25,6 +40,8 @@ export interface MapDef {
   /** example 1-hex bridge crossings over the sea channel */
   bridgeSpots: { from: { q: number; r: number }; to: { q: number; r: number } }[];
   monsterCove: { q: number; r: number };
+  /** harbours on sea hexes along the coasts */
+  ports: MapPort[];
   /** river polylines in drawing units, see riversNote */
   rivers: number[][][];
   riversNote: string;

@@ -2,55 +2,66 @@ import { describe, expect, it } from "vitest";
 import { MAPS, getMap, mapsForPlayerCount } from "./index.js";
 import { hexKey, neighbors } from "../hex.js";
 
+const EDGE_DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+
 describe("Map 1", () => {
   const map = getMap("map-1")!;
+  const yielding = map.hexes.filter((h) => h.resource !== null);
+  const byKey = new Map(map.hexes.map((h) => [hexKey(h), h]));
+  const count = (island: string) => map.hexes.filter((h) => h.island === island).length;
+
   it("is registered for 6 to 10 players", () => {
     expect(MAPS.length).toBeGreaterThanOrEqual(1);
     expect(mapsForPlayerCount(8).map((m) => m.id)).toContain("map-1");
     expect(mapsForPlayerCount(4)).toHaveLength(0);
   });
-  it("has 125 unique land hexes and one barren raider start on the main island", () => {
-    expect(map.hexes).toHaveLength(125);
-    expect(new Set(map.hexes.map((h) => hexKey(h))).size).toBe(125);
-    const barren = map.hexes.filter((h) => h.resource === null);
-    expect(barren).toHaveLength(1);
-    expect(barren[0].raiderStart).toBe(true);
-    expect(barren[0].island).toBe("main");
-  });
-  it("has a main island of 72 hexes with all three levels", () => {
-    const main = map.hexes.filter((h) => h.island === "main");
-    expect(main).toHaveLength(72);
-    expect(new Set(main.map((h) => h.level))).toEqual(new Set([1, 2, 3]));
-  });
-  it("keeps each bridge spot across exactly one sea hex", () => {
-    const land = new Set(map.hexes.map(hexKey));
-    expect(map.bridgeSpots.length).toBeGreaterThan(1);
-    for (const b of map.bridgeSpots) {
-      const between = neighbors(b.from).filter((n) => neighbors(b.to).some((m) => hexKey(m) === hexKey(n)));
-      expect(between.some((h) => !land.has(hexKey(h)))).toBe(true);
-    }
-  });
-  it("puts the monster cove on far island A", () => {
-    const cove = map.hexes.find((h) => h.q === map.monsterCove.q && h.r === map.monsterCove.r);
-    expect(cove?.island).toBe("A");
+
+  describe("layout", () => {
+    it("has unique land hexes matching landHexes and one barren raider start on the main island", () => {
+      expect(map.hexes).toHaveLength(map.landHexes);
+      expect(new Set(map.hexes.map((h) => hexKey(h))).size).toBe(map.landHexes);
+      const barren = map.hexes.filter((h) => h.resource === null);
+      expect(barren).toHaveLength(1);
+      expect(barren[0].raiderStart).toBe(true);
+      expect(barren[0].island).toBe("main");
+    });
+    it("has a compact main island, at least 30% smaller than the first 72-hex draft, with all three levels", () => {
+      const main = map.hexes.filter((h) => h.island === "main");
+      expect(main.length).toBeLessThanOrEqual(50);
+      expect(new Set(main.map((h) => h.level))).toEqual(new Set([1, 2, 3]));
+    });
+    it("has the planned islands", () => {
+      expect(count("A")).toBeGreaterThanOrEqual(12);
+      for (const s of ["s1", "s2", "s3", "s4"]) expect(count(s)).toBe(3);
+    });
+    it("keeps each bridge spot across exactly one sea hex", () => {
+      const land = new Set(map.hexes.map(hexKey));
+      expect(map.bridgeSpots.length).toBeGreaterThan(1);
+      for (const b of map.bridgeSpots) {
+        const between = neighbors(b.from).filter((n) => neighbors(b.to).some((m) => hexKey(m) === hexKey(n)));
+        expect(between.some((h) => !land.has(hexKey(h)))).toBe(true);
+      }
+    });
+    it("puts the monster cove on far island A", () => {
+      expect(byKey.get(hexKey(map.monsterCove))?.island).toBe("A");
+    });
   });
 
   describe("number tokens", () => {
-    const yielding = map.hexes.filter((h) => h.resource !== null);
     const PIPS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
-    const byKey = new Map(map.hexes.map((h) => [hexKey(h), h]));
     const hot = (n: number | null) => n === 6 || n === 8;
     it("gives every yielding hex a number from 2 to 12 except 7, and the raider tile none", () => {
-      expect(yielding).toHaveLength(124);
       for (const h of yielding) expect(h.number !== null && h.number >= 2 && h.number <= 12 && h.number !== 7).toBe(true);
       expect(map.hexes.find((h) => h.raiderStart)!.number).toBeNull();
     });
-    it("uses the planned token mix", () => {
+    it("follows the original game's flat mix: 2 and 12 about half as common as 3 to 11", () => {
       const c: Record<number, number> = {};
       for (const h of yielding) c[h.number!] = (c[h.number!] ?? 0) + 1;
-      expect(c[2]).toBe(6);
-      expect(c[12]).toBe(6);
-      for (const n of [3, 4, 5, 6, 8, 9, 10, 11]) expect(c[n]).toBe(14);
+      expect(Math.abs(c[2] - c[12])).toBeLessThanOrEqual(1);
+      const mid = [3, 4, 5, 6, 8, 9, 10, 11].map((n) => c[n]);
+      expect(Math.max(...mid) - Math.min(...mid)).toBeLessThanOrEqual(1);
+      expect(c[2] * 2).toBeGreaterThanOrEqual(Math.min(...mid) - 2);
+      expect(c[2] * 2).toBeLessThanOrEqual(Math.min(...mid) + 2);
     });
     it("never puts two red tokens, or two equal numbers, side by side", () => {
       for (const h of yielding) {
@@ -68,6 +79,45 @@ describe("Map 1", () => {
       const v = Object.values(totals);
       expect(v).toHaveLength(6);
       expect(Math.max(...v) - Math.min(...v)).toBeLessThanOrEqual(2);
+    });
+  });
+
+  describe("harbours", () => {
+    const portsOn = (island: string) => map.ports.filter((p) => p.island === island);
+    it("has the planned number per island", () => {
+      expect(portsOn("main")).toHaveLength(10);
+      expect(portsOn("E")).toHaveLength(8);
+      expect(portsOn("A")).toHaveLength(8);
+      for (const s of ["s1", "s2", "s3", "s4"]) expect(portsOn(s)).toHaveLength(3);
+    });
+    it("has 3:1 and 2:1 harbours, three 2:1 harbours for each of the six resources", () => {
+      const spec = map.ports.filter((p) => p.ratio === 2);
+      const generic = map.ports.filter((p) => p.ratio === 3);
+      expect(spec.every((p) => p.resource !== null)).toBe(true);
+      expect(generic.every((p) => p.resource === null)).toBe(true);
+      const per: Record<string, number> = {};
+      for (const p of spec) per[p.resource!] = (per[p.resource!] ?? 0) + 1;
+      expect(Object.keys(per)).toHaveLength(6);
+      for (const n of Object.values(per)) expect(n).toBe(3);
+    });
+    it("sits every harbour on its own sea hex touching its island's coast", () => {
+      const seen = new Set<string>();
+      for (const p of map.ports) {
+        const key = hexKey(p.sea);
+        expect(byKey.has(key)).toBe(false);
+        expect(seen.has(key)).toBe(false);
+        seen.add(key);
+        const d = EDGE_DIRS[p.edge];
+        const land = byKey.get(hexKey(p.land))!;
+        expect(land.island).toBe(p.island);
+        expect({ q: land.q + d[0], r: land.r + d[1] }).toEqual(p.sea);
+      }
+    });
+    it("keeps harbours off the channel between the main island and the near island", () => {
+      for (const p of map.ports) {
+        const touching = new Set(neighbors(p.sea).map((n) => byKey.get(hexKey(n))?.island).filter(Boolean));
+        expect(touching.size).toBe(1);
+      }
     });
   });
 });
