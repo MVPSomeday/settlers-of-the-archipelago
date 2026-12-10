@@ -78,6 +78,7 @@ A turn has four phases. Phases 1 to 3 belong to the active player; trading offer
 | Road | 1 Lumber, 1 Clay | 1 | +1 turn and +1 Clay per level climbed |
 | Boat | 1 Lumber, 1 Sheep, 1 Iron | 1 | Carries 1 settler and up to 2 military units (knights or archers) |
 | Settlement | 1 Lumber, 1 Clay, 1 Sheep, 1 Wheat | 2 | 1 VP |
+| Settler | 1 Wheat, 1 Sheep | 1 (proposed) | A unit used to colonize islands. See Settlers |
 | Knight | 1 Iron, 1 Wheat, 1 Sheep | 1 | Trained at a city or fortress |
 | River bridge | 2 Lumber, 1 Clay, 1 Iron | 2 | Crosses one river border between two land hexes |
 | Sea bridge | 2 Lumber, 2 Stone, 1 Iron | 2 | Crosses the 1-hex sea channel to the near island / island B |
@@ -120,6 +121,12 @@ Knights become physical pieces on the map, the robber becomes a land raider that
 - **Blocking:** every hex adjacent to the sea monster, land hexes included, produces nothing, exactly like the raider's hex. The roller may steal 1 card from a player with a building on a blocked hex.
 - **Boats:** a boat that is in the monster's hex is sunk (cargo lost), unless an archer defending it hits. Every archer defending the boat shoots, and the boat sinks only if all of them miss, or if none defend it. Harbours next to it stop trading.
 - It can be pushed back to its cove by a Harpoon action card or by knights on a boat that win the combat below.
+
+**Settlers**
+
+- A settler is a unit that costs 1 Wheat and 1 Sheep. Build time is 1 turn (proposed).
+- Settlers colonize islands. To build a settlement on an island where you have no settlement yet, a settler must first travel there from one of your existing settlements, by boat or over a sea bridge. Only then can the settlement be built, on the normal 2-turn timer, and the settler is used up.
+- All units (settlers, knights and archers) can travel along friendly roads and can be moved between your settlements.
 
 **Archers**
 
